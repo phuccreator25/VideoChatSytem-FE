@@ -32,6 +32,8 @@ export default function useUserAdmin() {
                 isActive: searchParams.get("isActive") || "all",
                 isBanned: searchParams.get("isBanned") || "all",
                 isOnline: searchParams.get("isOnline") || "all",
+                startDate: searchParams.get("startDate") || undefined,
+                endDate: searchParams.get("endDate") || undefined,
             } as typeQueryUser,
             page: Number(searchParams.get("page")) || 1,
             limit: Number(searchParams.get("limit")) || 10,

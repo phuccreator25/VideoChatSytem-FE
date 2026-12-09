@@ -1,3 +1,4 @@
+import DashboardRoundedIcon from "@mui/icons-material/DashboardRounded";
 import PeopleOutlineRoundedIcon from "@mui/icons-material/PeopleOutlineRounded";
 import PhoneInTalkRoundedIcon from "@mui/icons-material/PhoneInTalkRounded";
 import ReportProblemRoundedIcon from "@mui/icons-material/ReportProblemRounded";
@@ -8,6 +9,11 @@ export const adminNavConfig: NavGroupConfig[] = [
     id: "management",
     subheader: "MANAGEMENT",
     items: [
+      {
+        title: "Dashboard",
+        path: "/admin/dashboard",
+        icon: <DashboardRoundedIcon sx={{ fontSize: 22 }} />,
+      },
       {
         title: "Users Management",
         path: "/admin/users",

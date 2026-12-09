@@ -10,6 +10,12 @@ export const maskEmail = (email: string): string => {
   return `${visiblePrefix}***@${domain}`;
 };
 
+export const maskId = (id: string): string => {
+  if (!id) return "";
+  if (id.length <= 6) return `${id.slice(0, 2)}***`;
+  return `${id.slice(0, 4)}***${id.slice(-4)}`;
+};
+
 export const generateRandomPassword = () => {
   const chars =
     "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";

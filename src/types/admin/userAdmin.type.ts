@@ -37,7 +37,9 @@ export type typeQueryUser = {
   role?: string,
   isActive?: string,
   isBanned?: string,
-  isOnline?: string
+  isOnline?: string,
+  startDate?: string,
+  endDate?: string,
 }
 
 export type typeDataCreateUser = {

@@ -9,7 +9,7 @@ import type { RootState } from "../../redux/store";
 
 export function useReportAdmin() {
   const [reports, setReports] = useState<IAdminReportItem[]>([]);
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [loading, setLoading] = useState<boolean>(false);
   const [pagination, setPagination] = useState<TicketPagination>({
     page: 1,
@@ -22,6 +22,9 @@ export function useReportAdmin() {
 
   const [selectedReport, setSelectedReport] = useState<IAdminReportItem | null>(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
+  const [openedReportId, setOpenedReportId] = useState<string | null>(null);
+
+  const reportIdFromUrl = searchParams.get("reportId"); // dùng khi mở details từ dashboard
 
   const { query, page, limit } = useMemo(() => {
     return {
@@ -151,11 +154,39 @@ export function useReportAdmin() {
   const handleCloseDrawer = () => {
     setIsDrawerOpen(false);
     setSelectedReport(null);
+    if (searchParams.has("reportId")) {
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.delete("reportId");
+      setSearchParams(nextParams, { replace: true });
+    }
   };
 
   const handleRefresh = () => {
     onGetData();
   };
+
+  useEffect(() => {
+    if (!reportIdFromUrl) {
+      if (openedReportId !== null) {
+        const timer = setTimeout(() => setOpenedReportId(null), 0);
+        return () => clearTimeout(timer);
+      }
+      return;
+    }
+
+    if (reports.length === 0 || openedReportId === reportIdFromUrl) return;
+
+    const matchedReport = reports.find((item) => item.id === reportIdFromUrl);
+    if (!matchedReport) return;
+
+    const timer = setTimeout(() => {
+      setOpenedReportId(reportIdFromUrl);
+      setSelectedReport(matchedReport);
+      setIsDrawerOpen(true);
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, [reportIdFromUrl, reports, openedReportId]);
 
 
   useEffect(() => {
