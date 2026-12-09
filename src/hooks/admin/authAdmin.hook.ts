@@ -23,9 +23,6 @@ export function useAuthAdmin() {
 
         } catch (error: any) {
             console.error('Login error:', error);
-            enqueueSnackbar(error?.response?.data?.message || "Login failed", {
-                variant: "error",
-            });
             throw error
         }
     }

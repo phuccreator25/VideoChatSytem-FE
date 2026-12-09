@@ -64,7 +64,7 @@ export function FileMessageBubble({
   const actionHandlers = {
     onReply,
     onShare,
-    onMore: (m: MessageType, anchor: HTMLElement) => console.log("more", m, anchor),
+    
   };
 
   const hasMediaContent =

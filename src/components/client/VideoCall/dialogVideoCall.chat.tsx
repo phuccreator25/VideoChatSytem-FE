@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, memo } from "react";
 import { useVideoCall } from "../../../hooks/client/Call/videoCall.hook";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../../redux/store";
@@ -10,7 +10,7 @@ import { VideoCallMediaView } from "./components/VideoCallMediaView";
 import { VideoCallControls } from "./components/VideoCallControls";
 import { useCallAudioTones } from "./components/useCallAudioTones";
 
-export const VideoCallModal = ({
+export const VideoCallModal = memo(({
     isOpen,
     handleClose,
     userData,
@@ -42,6 +42,8 @@ export const VideoCallModal = ({
                     await handler.startCallSession(localStream, userData?.userId);
                 } catch (sessionErr) {
                     console.error("Lỗi nghiêm trọng khi thiết lập session cuộc gọi:", sessionErr);
+                    handler.closeUserMedia();
+                    handleClose();
                 }
 
             } else {
@@ -50,6 +52,10 @@ export const VideoCallModal = ({
         };
 
         initCall();
+
+        return () => {
+            handler.closeUserMedia();
+        };
     }, [isOpen]);
 
     const isTargetOnline = Boolean(userData?.isOnline);
@@ -209,4 +215,4 @@ export const VideoCallModal = ({
             </Box>
         </Dialog>
     );
-};
+});

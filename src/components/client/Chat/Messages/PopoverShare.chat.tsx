@@ -1,18 +1,14 @@
 import { useState, useEffect } from "react";
 import Dialog from "@mui/material/Dialog";
-import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
 import DialogActions from "@mui/material/DialogActions";
 import Button from "@mui/material/Button";
-import Typography from "@mui/material/Typography";
-import IconButton from "@mui/material/IconButton";
-import CloseIcon from "@mui/icons-material/Close";
 import SendIcon from "@mui/icons-material/Send";
+import { ModalHeader } from "../../common/ModalHeader";
 
 import { useSelector, useDispatch } from "react-redux";
 import type { RootState, AppDispatch } from "../../../../redux/store";
 import type { MessageType } from "../../../../types/chat/chat.model.type";
-import { COLORS } from "../../../../utils/Colors";
 import { onGetDataContact } from "../../../../redux/client/contact.redux";
 
 import { ShareMessagePreview } from "./sub-components/ShareMessagePreview";
@@ -94,27 +90,22 @@ export function PopoverShare({ open, onClose, message, onShare }: Props) {
           boxShadow: "0 24px 54px rgba(15, 23, 42, 0.18)",
           backgroundImage: "none",
           border: "1px solid rgba(148, 163, 184, 0.15)",
-          p: 0.5,
+          overflow: "hidden",
+          m: { xs: 1.5, sm: 2 },
+          width: { xs: "calc(100% - 24px)", sm: "100%" },
+          maxHeight: { xs: "calc(100dvh - 24px)", sm: "calc(100dvh - 64px)" },
+          display: "flex",
+          flexDirection: "column",
         },
       }}
     >
-      <DialogTitle
-        sx={{
-          m: 0,
-          p: 2.5,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          borderBottom: "1px solid rgba(148, 163, 184, 0.1)",
-        }}
-      >
-        <Typography sx={{ fontSize: 18, fontWeight: 700, color: COLORS.textMain }}>
-          Forward to
-        </Typography>
-        <IconButton onClick={onClose} size="small" sx={{ color: "text.secondary" }}>
-          <CloseIcon sx={{ fontSize: 20 }} />
-        </IconButton>
-      </DialogTitle>
+      <ModalHeader
+        title="Forward to"
+        subtitle="Select conversations or contacts to share this message"
+        icon={<SendIcon />}
+        tone="indigo"
+        onClose={onClose}
+      />
 
       <DialogContent sx={{ p: 2.5, pt: 2, pb: 1, display: "flex", flexDirection: "column", maxHeight: "68vh" }}>
         <ShareMessagePreview message={message} />

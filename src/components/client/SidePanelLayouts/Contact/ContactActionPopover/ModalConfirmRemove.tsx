@@ -3,12 +3,13 @@ import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
-import DialogTitle from "@mui/material/DialogTitle";
+import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
+import { ModalHeader } from "../../../common/ModalHeader";
 import type { ConfirmRemoveFriendModalProps } from "../../../../../types/contact/contact.ui.type";
 import Zoom from "@mui/material/Zoom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { enqueueSnackbar } from "notistack";
 
 export function ConfirmRemoveFriendModal({
@@ -19,8 +20,17 @@ export function ConfirmRemoveFriendModal({
 }: ConfirmRemoveFriendModalProps) {
     const displayName = selectedContact?.nickname ?? selectedContact?.fullname ?? "";
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [confirmText, setConfirmText] = useState("");
+    const isConfirmValid = confirmText === "delete";
+
+    useEffect(() => {
+        if (!open) {
+            setConfirmText("");
+        }
+    }, [open]);
 
     const handleConfirm = async () => {
+        if (!isConfirmValid) return;
         try {
             setIsSubmitting(true);
             const result = await onConfirm?.();
@@ -47,36 +57,33 @@ export function ConfirmRemoveFriendModal({
             transitionDuration={250}
             PaperProps={{
                 sx: {
-                    borderRadius: "24px",
+                    borderRadius: { xs: "20px", sm: "24px" },
                     backgroundColor: "#ffffff",
                     border: "1px solid rgba(239, 68, 68, 0.15)",
-                    boxShadow: "none",
+                    boxShadow: "0 20px 44px rgba(15, 23, 42, 0.14)",
                     overflow: "hidden",
-                    m: 0,
+                    m: { xs: 1.5, sm: 2 },
+                    width: { xs: "calc(100% - 24px)", sm: "100%" },
+                    maxHeight: { xs: "calc(100dvh - 24px)", sm: "calc(100dvh - 64px)" },
+                    display: "flex",
+                    flexDirection: "column",
                 },
             }}
         >
-            <DialogTitle
-                sx={{
-                    px: 3.5,
-                    pt: 3.5,
-                    pb: 2,
-                    fontSize: 20,
-                    fontWeight: 800,
-                    background: "linear-gradient(135deg, #ef4444 0%, #b91c1c 100%)",
-                    WebkitBackgroundClip: "text",
-                    WebkitTextFillColor: "transparent",
-                    borderBottom: "1px solid rgba(148, 163, 184, 0.08)",
-                }}
-            >
-                Remove Contact
-            </DialogTitle>
+            <ModalHeader
+                title="Remove Contact"
+                subtitle="Confirm removing this contact from your friends list"
+                icon={<WarningAmberRoundedIcon />}
+                tone="danger"
+                onClose={onClose}
+                closeDisabled={isSubmitting}
+            />
 
             <DialogContent
                 sx={{
-                    px: 3.5,
-                    pt: 4,
-                    pb: 2.5,
+                    p: { xs: 2.25, sm: 3 },
+                    overflowY: "auto",
+                    minHeight: 0,
                     backgroundColor: "transparent",
                 }}
             >
@@ -88,30 +95,14 @@ export function ConfirmRemoveFriendModal({
                         textAlign: "center",
                     }}
                 >
-                    <Box
-                        sx={{
-                            width: 54,
-                            height: 54,
-                            borderRadius: "16px",
-                            display: "grid",
-                            placeItems: "center",
-                            bgcolor: "rgba(239, 68, 68, 0.08)",
-                            color: "#ef4444",
-                            mb: 2.5,
-                            boxShadow: "0 8px 20px rgba(239, 68, 68, 0.1)",
-                        }}
-                    >
-                        <WarningAmberRoundedIcon sx={{ fontSize: 28 }} />
-                    </Box>
-
                     <Typography
                         sx={{
-                            fontSize: 18,
-                            fontWeight: 800,
+                            fontSize: 16.5,
+                            fontWeight: 700,
                             color: "#0f172a",
                             lineHeight: 1.4,
                             mb: 1,
-                            letterSpacing: "-0.01em",
+                            mt: 2
                         }}
                     >
                         Are you sure you want to remove this friend?
@@ -137,6 +128,38 @@ export function ConfirmRemoveFriendModal({
                         </Box>{" "}
                         from your friends list. This action cannot be undone automatically.
                     </Typography>
+
+                    <Box sx={{ width: "100%", mt: 2.5, textAlign: "left" }}>
+                        <Typography
+                            sx={{
+                                fontSize: 12.5,
+                                fontWeight: 600,
+                                color: "#475569",
+                                mb: 0.75,
+                            }}
+                        >
+                            Type <Box component="span" sx={{ color: "#ef4444", fontWeight: 700 }}>delete</Box> to confirm:
+                        </Typography>
+                        <TextField
+                            fullWidth
+                            size="small"
+                            placeholder="delete"
+                            value={confirmText}
+                            onChange={(e) => setConfirmText(e.target.value)}
+                            disabled={isSubmitting}
+                            autoComplete="off"
+                            sx={{
+                                "& .MuiOutlinedInput-root": {
+                                    borderRadius: "12px",
+                                    fontSize: 14,
+                                    bgcolor: "#f8fafc",
+                                    "&.Mui-focused fieldset": {
+                                        borderColor: isConfirmValid ? "#16a34a" : "#ef4444",
+                                    },
+                                },
+                            }}
+                        />
+                    </Box>
                 </Box>
             </DialogContent>
 
@@ -180,7 +203,7 @@ export function ConfirmRemoveFriendModal({
                 <Button
                     onClick={handleConfirm}
                     variant="contained"
-                    disabled={!selectedContact || isSubmitting}
+                    disabled={!selectedContact || isSubmitting || !isConfirmValid}
                     sx={{
                         minWidth: 124,
                         height: 38,
@@ -192,6 +215,11 @@ export function ConfirmRemoveFriendModal({
                         boxShadow: "0 6px 16px rgba(239, 68, 68, 0.22)",
                         borderRadius: "12px",
                         transition: "all 0.2s ease",
+                        "&.Mui-disabled": {
+                            background: "#e2e8f0",
+                            color: "#94a3b8",
+                            boxShadow: "none",
+                        },
                         "&:hover": {
                             background: "linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)",
                             boxShadow: "0 8px 20px rgba(239, 68, 68, 0.32)",

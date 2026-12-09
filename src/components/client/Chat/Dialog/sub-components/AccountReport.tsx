@@ -132,6 +132,7 @@ export function AccountReport({
           borderBottom: "1px solid rgba(148, 163, 184, 0.12)",
           bgcolor: "rgba(248, 250, 252, 0.6)",
           gap: 1.5,
+          flexShrink: 0,
         }}
       >
         <Stack
@@ -206,7 +207,8 @@ export function AccountReport({
           display: "flex",
           flexDirection: "column",
           gap: 2.25,
-          mt: 2,
+          minHeight: 0,
+          "& > *": { flexShrink: 0 },
           ...customScrollbarSx,
         }}
       >
@@ -388,6 +390,9 @@ export function AccountReport({
             <Typography
               sx={{
                 fontSize: "12px",
+                whiteSpace: "nowrap",
+                flexShrink: 0,
+                ml: 1,
                 fontWeight: 600,
                 color: "#4f46e5",
               }}

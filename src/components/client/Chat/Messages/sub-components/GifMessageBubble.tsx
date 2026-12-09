@@ -41,7 +41,6 @@ export function GifMessageBubble({
   const actionHandlers = {
     onReply,
     onShare,
-    onMore: (m: MessageType, anchor: HTMLElement) => console.log("more", m, anchor),
   };
 
   return (

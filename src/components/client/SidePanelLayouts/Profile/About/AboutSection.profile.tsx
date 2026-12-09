@@ -136,7 +136,7 @@ export function AboutSection({
                         readOnly
                     />
 
-                    <Box sx={{ pt: 2 }}>
+                    <Box sx={{ pt: 2, display: 'flex', justifyContent: 'center' }}>
                         <Button
                             onClick={() => setOpenPasswordModal(true)}
                             startIcon={<LockResetRoundedIcon />}

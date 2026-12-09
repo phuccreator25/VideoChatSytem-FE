@@ -123,6 +123,8 @@ export const useProfile = () => {
 
     setLoadingAttachedFiles(true);
     try {
+      console.log('page: ', page);
+
       const res = await ChatAPI.onGetAllAttachedFiles(page, 5);
 
       if (res) {

@@ -3,8 +3,8 @@ import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
-import DialogTitle from "@mui/material/DialogTitle";
 import Typography from "@mui/material/Typography";
+import { ModalHeader } from "../../../common/ModalHeader";
 import BlockRoundedIcon from "@mui/icons-material/BlockRounded";
 import Zoom from "@mui/material/Zoom";
 import { enqueueSnackbar } from "notistack";
@@ -71,36 +71,36 @@ export function ConfirmBlockModal({
             transitionDuration={250}
             PaperProps={{
                 sx: {
-                    borderRadius: "24px",
+                    borderRadius: { xs: "20px", sm: "24px" },
                     backgroundColor: "#ffffff",
                     border: "1px solid rgba(124, 58, 237, 0.15)",
-                    boxShadow: "none",
+                    boxShadow: "0 20px 44px rgba(15, 23, 42, 0.14)",
                     overflow: "hidden",
-                    m: 0,
+                    m: { xs: 1.5, sm: 2 },
+                    width: { xs: "calc(100% - 24px)", sm: "100%" },
+                    maxHeight: { xs: "calc(100dvh - 24px)", sm: "calc(100dvh - 64px)" },
+                    display: "flex",
+                    flexDirection: "column",
                 },
             }}
         >
-            <DialogTitle
-                sx={{
-                    px: 3.5,
-                    pt: 3.5,
-                    pb: 2,
-                    fontSize: 20,
-                    fontWeight: 800,
-                    background: "linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)",
-                    WebkitBackgroundClip: "text",
-                    WebkitTextFillColor: "transparent",
-                    borderBottom: "1px solid rgba(148, 163, 184, 0.08)",
-                }}
-            >
-                {selectedContact?.isBlocked ? "Unblock this user" : "Block this user"}
-            </DialogTitle>
+            <ModalHeader
+                title={selectedContact?.isBlocked ? "Unblock this user" : "Block this user"}
+                subtitle={
+                    selectedContact?.isBlocked
+                        ? "Restore messaging and call permissions with this user"
+                        : "Prevent this user from messaging or calling you"
+                }
+                icon={<BlockRoundedIcon />}
+                tone={selectedContact?.isBlocked ? "indigo" : "danger"}
+                onClose={onClose}
+            />
 
             <DialogContent
                 sx={{
-                    px: 3.5,
-                    pt: 4,
-                    pb: 2.5,
+                    p: { xs: 2.25, sm: 3 },
+                    overflowY: "auto",
+                    minHeight: 0,
                     backgroundColor: "transparent",
                 }}
             >
@@ -112,30 +112,14 @@ export function ConfirmBlockModal({
                         textAlign: "center",
                     }}
                 >
-                    <Box
-                        sx={{
-                            width: 54,
-                            height: 54,
-                            borderRadius: "16px",
-                            display: "grid",
-                            placeItems: "center",
-                            bgcolor: "rgba(124, 58, 237, 0.08)",
-                            color: "#7c3aed",
-                            mb: 2.5,
-                            boxShadow: "0 8px 20px rgba(124, 58, 237, 0.1)",
-                        }}
-                    >
-                        <BlockRoundedIcon sx={{ fontSize: 26 }} />
-                    </Box>
-
                     <Typography
                         sx={{
-                            fontSize: 18,
-                            fontWeight: 800,
+                            fontSize: 16.5,
+                            fontWeight: 700,
                             color: "#0f172a",
                             lineHeight: 1.4,
                             mb: 1,
-                            letterSpacing: "-0.01em",
+                            mt: 2
                         }}
                     >
                         {selectedContact?.isBlocked ? "Unblock this user?" : "Block this user?"}
@@ -214,13 +198,21 @@ export function ConfirmBlockModal({
                         fontSize: 14.5,
                         fontWeight: 700,
                         color: "#ffffff",
-                        background: "linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)",
-                        boxShadow: "0 6px 16px rgba(124, 58, 237, 0.22)",
+                        background: selectedContact?.isBlocked
+                            ? "linear-gradient(135deg, #4f46e5 0%, #4338ca 100%)"
+                            : "linear-gradient(135deg, #ef4444 0%, #dc2626 100%)",
+                        boxShadow: selectedContact?.isBlocked
+                            ? "0 6px 16px rgba(79, 70, 229, 0.22)"
+                            : "0 6px 16px rgba(239, 68, 68, 0.22)",
                         borderRadius: "12px",
                         transition: "all 0.2s ease",
                         "&:hover": {
-                            background: "linear-gradient(135deg, #6d28d9 0%, #5b21b6 100%)",
-                            boxShadow: "0 8px 20px rgba(124, 58, 237, 0.32)",
+                            background: selectedContact?.isBlocked
+                                ? "linear-gradient(135deg, #4338ca 0%, #3730a3 100%)"
+                                : "linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)",
+                            boxShadow: selectedContact?.isBlocked
+                                ? "0 8px 20px rgba(79, 70, 229, 0.32)"
+                                : "0 8px 20px rgba(239, 68, 68, 0.32)",
                             transform: "translateY(-1px)",
                         },
                     }}

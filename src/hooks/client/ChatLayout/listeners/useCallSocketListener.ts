@@ -5,12 +5,11 @@ import type { AppDispatch, RootState } from "../../../../redux/store";
 import {
   closeIncomingCall,
   openIncomingCall,
-  setCallInfo,
+  setCallId,
   onEndCallAction,
-  clearCallInfo,
+  clearCallId,
   closeCallModal,
   onAcceptCallAction,
-  addIceCandidate,
 } from "../../../../redux/client/call.redux";
 import {
   bindCallEnd,
@@ -19,8 +18,6 @@ import {
   unbindCallEnd,
   unbindCallInitiated,
   unbindCallOfferSuccess,
-  bindCallCandidate,
-  unbindCallCandidate,
 } from "../../../../socket/client/callSocket.socket";
 import type { CallEndPayload } from "../../../../types/call/call.type";
 import type { CallOfferSuccessPayload } from "../../../../types/call/callSocket.type";
@@ -40,16 +37,16 @@ export default function useCallSocketListener(currentUserId: string) {
   useEffect(() => {
     if (!currentUserId) return;
 
-    const handleCallOfferSuccessEvent = async (
+    const handleCallOfferSuccessEvent = async ( // Nhận tín hiệu offer từ caller 
       payload: CallOfferSuccessPayload,
     ) => {
       await dispatch(openIncomingCall(payload));
     };
 
-    const handleCallInitiatedEvent = (payload: { callId: string }) => {
+    const handleCallInitiatedEvent = (payload: { callId: string }) => { // Nhận call Id
       console.log("Caller nhận được callId từ socket: ", payload);
       if (payload.callId) {
-        dispatch(setCallInfo(payload.callId));
+        dispatch(setCallId(payload.callId));
       }
     };
 
@@ -68,30 +65,19 @@ export default function useCallSocketListener(currentUserId: string) {
         }
 
         dispatch(closeIncomingCall());
-        dispatch(clearCallInfo());
+        dispatch(clearCallId());
         dispatch(closeCallModal());
-      }
-    };
-
-    const handleCallCandidateEvent = (payload: {
-      candidate: RTCIceCandidate;
-      conversationId: string;
-    }) => {
-      if (payload.candidate) {
-        dispatch(addIceCandidate(payload.candidate));
       }
     };
 
     bindCallOfferSuccess(handleCallOfferSuccessEvent);
     bindCallInitiated(handleCallInitiatedEvent);
     bindCallEnd(handleCallEndEvent);
-    bindCallCandidate(handleCallCandidateEvent);
 
     return () => {
       unbindCallOfferSuccess(handleCallOfferSuccessEvent);
       unbindCallInitiated(handleCallInitiatedEvent);
       unbindCallEnd(handleCallEndEvent);
-      unbindCallCandidate(handleCallCandidateEvent);
     };
   }, [dispatch, currentUserId, enqueueSnackbar]);
 
@@ -106,8 +92,19 @@ export default function useCallSocketListener(currentUserId: string) {
   };
 
   const handleAcceptCall = async () => {
-    if (incomingCall.callId) {
-      await dispatch(onAcceptCallAction(incomingCall.callId)).unwrap();
+    try {
+      if (incomingCall.callId) {
+        await dispatch(onAcceptCallAction(incomingCall.callId)).unwrap();
+      }
+    } catch (error: any) {
+      console.warn("Không thể chấp nhận cuộc gọi:", error);
+      enqueueSnackbar(
+        error?.message || "Cuộc gọi đã kết thúc hoặc được trả lời trên thiết bị khác.",
+        { variant: "warning" }
+      );
+      dispatch(closeIncomingCall());
+      dispatch(closeCallModal());
+      dispatch(clearCallId());
     }
   };
 

@@ -4,12 +4,12 @@ import {
   Dialog,
   DialogActions,
   DialogContent,
-  DialogTitle,
-  Divider,
   Stack,
   TextField,
   Typography,
 } from "@mui/material";
+import PersonAddAlt1RoundedIcon from "@mui/icons-material/PersonAddAlt1Rounded";
+import { ModalHeader } from "../../common/ModalHeader";
 
 type ContactRelation = "add" | "received" | "sent" | "none";
 type ContactAction = "add" | "accept" | "decline" | "cancel";
@@ -210,25 +210,28 @@ export function ContactRelationBar({
         maxWidth="sm"
         PaperProps={{
           sx: {
-            borderRadius: 3,
+            borderRadius: { xs: "20px", sm: 3 },
             overflow: "hidden",
             border: "1px solid rgba(148, 163, 184, 0.22)",
             boxShadow: "0 18px 45px rgba(15, 23, 42, 0.16)",
-            background:
-              "linear-gradient(165deg, rgba(255,255,255,0.98) 0%, rgba(244,247,255,0.97) 100%)",
+            background: "#ffffff",
+            m: { xs: 1.5, sm: 2 },
+            width: { xs: "calc(100% - 24px)", sm: "100%" },
+            maxHeight: { xs: "calc(100dvh - 24px)", sm: "calc(100dvh - 64px)" },
+            display: "flex",
+            flexDirection: "column",
           },
         }}
       >
-        <DialogTitle sx={{ pb: 1 }}>
-          <Typography sx={{ fontSize: 18, fontWeight: 700, color: "#0f172a" }}>
-            Send contact invitation
-          </Typography>
-          <Typography sx={{ mt: 0.5, fontSize: 13, color: "#64748b" }}>
-            Personalize a short message before sending.
-          </Typography>
-        </DialogTitle>
-        <Divider />
-        <DialogContent>
+        <ModalHeader
+          title="Send contact invitation"
+          subtitle="Personalize a short message before sending."
+          icon={<PersonAddAlt1RoundedIcon />}
+          tone="indigo"
+          onClose={onCloseAddContactModal}
+          closeDisabled={addContactSubmitting}
+        />
+        <DialogContent sx={{ pt: 2.5 }}>
           <TextField
             autoFocus
             margin="dense"

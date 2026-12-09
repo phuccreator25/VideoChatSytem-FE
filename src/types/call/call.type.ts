@@ -47,7 +47,7 @@ export type incomingType = {
 
 export type initialType = {
   incomingCall: incomingType;
-  callInfo: string | null;
+  callId: string | null;
   isCallModalOpen: {
     isOpen: boolean;
     type: CallType; // Khai báo union type chuẩn ở đây

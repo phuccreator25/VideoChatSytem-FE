@@ -68,7 +68,6 @@ export function TextMessageBubble({
   const actionHandlers = {
     onReply,
     onShare,
-    onMore: (m: MessageType, anchor: HTMLElement) => console.log("more", m, anchor),
   };
 
   const URL_REGEX = /(https?:\/\/[^\s]+)/g;

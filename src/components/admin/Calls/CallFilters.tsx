@@ -53,7 +53,6 @@ export const CallFilters = ({
   useEffect(() => {
     const currentFilterSearch = filters.search || "";
 
-    // Tránh set lại URL nếu giá trị search không thay đổi
     if (currentFilterSearch === searchValue.trim()) {
       return;
     }
@@ -118,7 +117,6 @@ export const CallFilters = ({
   const hasActiveFilters = activeCount > 0;
   const isDateActive = Boolean(filters.startDate || filters.endDate);
 
-  // Custom styling helper for Select filters when active (Chuẩn hệ thống Orbit)
   const getSelectStyle = (isActive: boolean) => ({
     height: 40,
     fontSize: "0.835rem",

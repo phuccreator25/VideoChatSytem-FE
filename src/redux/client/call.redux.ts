@@ -12,7 +12,7 @@ const initialState: initialType = {
     offer: null,
     conversationId: null,
   },
-  callInfo: null,
+  callId: null,
   isCallModalOpen: {
     isOpen: false,
     type: "video", // Giá trị mặc định thực tế (ví dụ: "video" hoặc "voice")
@@ -73,26 +73,20 @@ const callSlice = createSlice({
       state.isCallModalOpen.type = "video";
       state.iceCandidates = [];
     },
-    setCallInfo: (state, action) => {
-      state.callInfo = action.payload;
+    setCallId: (state, action) => {
+      state.callId = action.payload;
       state.isCallModalOpen.isOpen = true;
     },
-    clearCallInfo: (state) => {
-      state.callInfo = null;
+    clearCallId: (state) => {
+      state.callId = null;
       state.isCallModalOpen.isOpen = false;
       state.isCallModalOpen.type = "video";
-      state.iceCandidates = [];
-    },
-    addIceCandidate: (state, action) => {
-      state.iceCandidates.push(action.payload);
-    },
-    clearIceCandidates: (state) => {
       state.iceCandidates = [];
     },
   },
   extraReducers: (builder) => {
     builder.addCase(onAcceptCallAction.fulfilled, (state, action) => {
-      state.callInfo =
+      state.callId =
         typeof action.payload === "string"
           ? action.payload
           : action.payload?._id || action.meta.arg;
@@ -101,8 +95,15 @@ const callSlice = createSlice({
       state.isCallModalOpen.type = state.incomingCall.type || "video";
     });
 
+    builder.addCase(onAcceptCallAction.rejected, (state) => {
+      state.incomingCall.isOpen = false;
+      state.isCallModalOpen.isOpen = false;
+      state.callId = null;
+      state.iceCandidates = [];
+    });
+
     builder.addCase(onEndCallAction.fulfilled, (state) => {
-      state.callInfo = null;
+      state.callId = null;
       state.isCallModalOpen.isOpen = false;
       state.isCallModalOpen.type = "video";
       state.incomingCall.isOpen = false;
@@ -122,10 +123,8 @@ export const {
   closeIncomingCall,
   openCallModal,
   closeCallModal,
-  setCallInfo,
-  clearCallInfo,
-  addIceCandidate,
-  clearIceCandidates,
+  setCallId,
+  clearCallId,
 } = callSlice.actions;
 
 export const callReducer = callSlice.reducer;

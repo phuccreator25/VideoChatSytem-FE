@@ -104,6 +104,7 @@ export default function ReportFrame() {
             ) : (
               data.tickets.map((item) => (
                 <ReportCard
+                  key={item.id}
                   item={item}
                   isSelected={activeReport()?.id === item.id}
                   isDrawerOpen={ui.isDrawerOpen}

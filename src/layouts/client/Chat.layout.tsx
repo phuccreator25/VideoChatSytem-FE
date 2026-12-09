@@ -33,8 +33,12 @@ export default function ChatLayout({ middlePanel, activeRail, onRailChange, cont
 
       <Box
         sx={{
+          position: isMobile ? 'fixed' : 'relative',
+          inset: isMobile ? 0 : 'auto',
+          width: '100%',
           height: '100dvh',
           overflow: 'hidden',
+          overscrollBehavior: 'none',
           bgcolor: '#f5f5f7',
         }}
       >
@@ -46,10 +50,10 @@ export default function ChatLayout({ middlePanel, activeRail, onRailChange, cont
         <Box
           sx={{
             ml: isMobile ? 0 : { sm: '88px', md: '96px' },
-            px: isMobile ? 1.5 : 3,
-            py: isMobile ? 1.5 : 3,
-            pb: isMobile && !isChatActive ? '80px' : 0, // Chừa khoảng trống cho bottom rail khi ở danh sách chat
-            height: '100dvh',
+            px: isMobile ? (isChatActive ? 0 : 1.5) : 3,
+            py: isMobile ? (isChatActive ? 0 : 1.5) : 3,
+            pb: isMobile && !isChatActive ? '80px' : (isMobile ? 0 : 3), // Chừa khoảng trống cho bottom rail khi ở danh sách chat
+            height: '100%',
             overflow: 'hidden',
             display: 'flex',
             gap: isMobile ? 0 : 3,
@@ -94,14 +98,16 @@ export default function ChatLayout({ middlePanel, activeRail, onRailChange, cont
         callType={ui.incomingCall.type ?? "voice"}
       />
 
-      <VideoCallModal
-        isOpen={ui.isCallModalOpen.isOpen}
-        type={ui.isCallModalOpen.type}
-        handleClose={handler.closeCallModal}
-        userData={ ui.isCallModalOpen.targetUser  || ui.incomingCall.userData || ui.userData}
-      />
+      {ui.isCallModalOpen.isOpen && (
+        <VideoCallModal
+          isOpen={ui.isCallModalOpen.isOpen}
+          type={ui.isCallModalOpen.type}
+          handleClose={handler.closeCallModal}
+          userData={ ui.isCallModalOpen.targetUser  || ui.incomingCall.userData || ui.userData}
+        />
+      )}
 
-      <Chatbot />
+      {(!isMobile || !isChatActive) && <Chatbot />}
     </ThemeProvider>
   );
 }

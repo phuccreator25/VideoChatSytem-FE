@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { enqueueSnackbar } from "notistack";
 import { emitToggleMedia } from "../../../../socket/client/callSocket.socket";
 
@@ -7,15 +7,15 @@ export const useScreenShare = () => {
   const [isScreenSharing, setIsScreenSharing] = useState(false);
   const [isRemoteScreenSharing, setIsRemoteScreenSharing] = useState(false);
 
+  const screenStreamRef = useRef<MediaStream | null>(null);
+
   const startScreenSharing = async (
     peerConnectionRef: React.MutableRefObject<RTCPeerConnection | null>,
     localStreamRef: React.MutableRefObject<MediaStream | null>,
-    callInfo: string,
+    callId: string,
     currentUserId?: string,
   ) => {
     try {
-      const callId = callInfo;
-
       if (!callId || !currentUserId) return;
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
@@ -51,6 +51,7 @@ export const useScreenShare = () => {
       if (videoSender) {
         await videoSender.replaceTrack(screenTrack);
         setScreenStream(stream);
+        screenStreamRef.current = stream;
         setIsScreenSharing(true);
         enqueueSnackbar("Screen sharing started", { variant: "info" });
 
@@ -65,7 +66,7 @@ export const useScreenShare = () => {
           await stopScreenSharing(
             peerConnectionRef,
             localStreamRef,
-            callInfo,
+            callId,
             currentUserId,
           );
         };
@@ -91,15 +92,16 @@ export const useScreenShare = () => {
   ) => {
     const pc = peerConnectionRef.current;
     const cameraTrack = localStreamRef.current?.getVideoTracks()[0];
-    if (pc && cameraTrack) {
+    if (pc) {
       const videoSender = pc
         .getSenders()
         .find((s) => s.track?.kind === "video" || s.track === null);
       if (videoSender) {
-        await videoSender.replaceTrack(cameraTrack);
+        await videoSender.replaceTrack(cameraTrack || null);
       }
     }
 
+    screenStreamRef.current = null;
     setScreenStream((prevStream) => {
       if (prevStream) {
         prevStream.getTracks().forEach((track) => {
@@ -118,10 +120,9 @@ export const useScreenShare = () => {
   const stopScreenSharing = async (
     peerConnectionRef: React.MutableRefObject<RTCPeerConnection | null>,
     localStreamRef: React.MutableRefObject<MediaStream | null>,
-    callInfo: string,
+    callId: string,
     currentUserId?: string,
   ) => {
-    const callId = callInfo;
     await restoreCameraTrack(peerConnectionRef, localStreamRef);
     if (callId && currentUserId) {
       emitToggleMedia({
@@ -136,14 +137,14 @@ export const useScreenShare = () => {
   const toggleShareScreen = async (
     peerConnectionRef: React.MutableRefObject<RTCPeerConnection | null>,
     localStreamRef: React.MutableRefObject<MediaStream | null>,
-    callInfo: string,
+    callId: string,
     currentUserId?: string,
   ) => {
     if (isScreenSharing) {
       await stopScreenSharing(
         peerConnectionRef,
         localStreamRef,
-        callInfo,
+        callId,
         currentUserId,
       );
     } else {
@@ -160,13 +161,20 @@ export const useScreenShare = () => {
       await startScreenSharing(
         peerConnectionRef,
         localStreamRef,
-        callInfo,
+        callId,
         currentUserId,
       );
     }
   };
 
   const closeScreenShare = () => {
+    if (screenStreamRef.current) {
+      screenStreamRef.current.getTracks().forEach((track) => {
+        track.onended = null;
+        track.stop();
+      });
+      screenStreamRef.current = null;
+    }
     if (screenStream) {
       screenStream.getTracks().forEach((track) => {
         track.onended = null;
@@ -177,6 +185,19 @@ export const useScreenShare = () => {
     setIsScreenSharing(false);
     setIsRemoteScreenSharing(false);
   };
+
+  // Tự động giải phóng track chia sẻ màn hình khi unmount
+  useEffect(() => {
+    return () => {
+      if (screenStreamRef.current) {
+        screenStreamRef.current.getTracks().forEach((track) => {
+          track.onended = null;
+          track.stop();
+        });
+        screenStreamRef.current = null;
+      }
+    };
+  }, []);
 
   return {
     screenStream,

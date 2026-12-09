@@ -10,7 +10,7 @@ import { AdminSidebar } from "../../components/admin/Sidebar/AdminSidebar";
 import { AdminHeader } from "../../components/admin/Header/AdminHeader";
 import { useAuthAdmin } from "../../hooks/admin/authAdmin.hook";
 
-// Orbit Admin Clean Light Theme Definition
+// Admin Clean Light Theme Definition
 const orbitAdminLightTheme = createTheme({
   palette: {
     mode: "light",

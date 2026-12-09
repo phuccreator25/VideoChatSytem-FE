@@ -25,6 +25,24 @@ export const emitCallOffer = (data: {
   socket.emit("call:offer", data);
 };
 
+export const emitCallAnswer = (
+  conversationId: string,
+  callerId: string,
+  answer: RTCSessionDescriptionInit,
+) => {
+  const socket = getSocket();
+
+  if (!socket.connected) {
+    socket.connect();
+  }
+
+  socket.emit("call:answer", {
+    conversationId,
+    callerId,
+    answer,
+  });
+};
+
 export const emitIceCandidate = (
   currentUserId: string,
   conversationId: string,
@@ -42,24 +60,6 @@ export const emitIceCandidate = (
     currentUserId,
     conversationId,
     candidate,
-  });
-};
-
-export const emitCallAnswer = (
-  conversationId: string,
-  callerId: string,
-  answer: RTCSessionDescriptionInit,
-) => {
-  const socket = getSocket();
-
-  if (!socket.connected) {
-    socket.connect();
-  }
-
-  socket.emit("call:answer", {
-    conversationId,
-    callerId,
-    answer,
   });
 };
 

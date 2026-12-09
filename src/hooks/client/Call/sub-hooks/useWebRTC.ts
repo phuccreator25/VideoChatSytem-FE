@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { enqueueSnackbar } from "notistack";
 import callApi from "../../../../api/client/Call.api";
 import {
@@ -40,8 +40,41 @@ export const useWebRTC = (options?: { onConnectionFailed?: () => void }) => {
 
   const remoteVideoRef = useRef<HTMLVideoElement | null>(null);
   const peerConnectionRef = useRef<RTCPeerConnection | null>(null);
+  const iceCandidateQueueRef = useRef<RTCIceCandidateInit[]>([]);
   const optionsRef = useRef(options); // Đảm bảo luôn lấy dữ liệu mới nhất tránh khi re-render rồi vẫn bị data cũ
-  optionsRef.current = options;
+
+  useEffect(() => {
+    optionsRef.current = options;
+  }, [options]);
+
+  const handleAddIceCandidate = async (candidate: RTCIceCandidateInit) => {
+    const pc = peerConnectionRef.current;
+    if (pc && pc.remoteDescription && pc.remoteDescription.type) {
+      try {
+        await pc.addIceCandidate(new RTCIceCandidate(candidate));
+      } catch (err) {
+        console.error("Lỗi khi thêm ICE candidate trực tiếp:", err);
+      }
+    } else {
+      iceCandidateQueueRef.current.push(candidate);
+    }
+  };
+
+  const flushQueuedCandidates = async () => {
+    const pc = peerConnectionRef.current;
+    if (!pc || iceCandidateQueueRef.current.length === 0) return;
+
+    const queue = [...iceCandidateQueueRef.current];
+    iceCandidateQueueRef.current = [];
+
+    for (const cand of queue) {
+      try {
+        await pc.addIceCandidate(new RTCIceCandidate(cand));
+      } catch (err) {
+        console.error("Lỗi khi thêm queued ICE candidate:", err);
+      }
+    }
+  };
 
   const makeCall = async ({
     localStream,
@@ -272,6 +305,7 @@ export const useWebRTC = (options?: { onConnectionFailed?: () => void }) => {
           setConnectionStatusText(
             "Connection interrupted. Attempting to restore...",
           );
+          setIsReconnecting(true)
 
           try {
             if (pc.signalingState === "stable") {
@@ -323,6 +357,7 @@ export const useWebRTC = (options?: { onConnectionFailed?: () => void }) => {
       await pc.setRemoteDescription(remoteDesc);
 
       setIsRemoteDescSet(true);
+      await flushQueuedCandidates();
 
       const answer = await pc.createAnswer();
       await pc.setLocalDescription(answer);
@@ -341,6 +376,7 @@ export const useWebRTC = (options?: { onConnectionFailed?: () => void }) => {
       peerConnectionRef.current.close();
       peerConnectionRef.current = null;
     }
+    iceCandidateQueueRef.current = [];
     setRemoteStream(null);
     setIsAccepted(false);
     setIsRinging(false);
@@ -352,7 +388,7 @@ export const useWebRTC = (options?: { onConnectionFailed?: () => void }) => {
     remoteVideoRef.current = null;
   };
 
-  const handleReceiveReconnect = async (payload: {
+  const handleReceiveReconnect = async (payload: { // callee phản hồi 
     conversationId: string;
     calleeId: string;
     callerId: string;
@@ -366,6 +402,7 @@ export const useWebRTC = (options?: { onConnectionFailed?: () => void }) => {
       const { conversationId, calleeId, callerId, offer } = payload;
 
       await pc.setRemoteDescription(new RTCSessionDescription(offer));
+      await flushQueuedCandidates();
 
       const answer = await pc.createAnswer()
       await pc.setLocalDescription(answer);
@@ -377,7 +414,7 @@ export const useWebRTC = (options?: { onConnectionFailed?: () => void }) => {
     }
   }
 
-  const handleReceiveReconnectAnswer = async (payload: {
+  const handleReceiveReconnectAnswer = async (payload: { // caller nhận
     conversationId: string;
     calleeId: string;
     callerId: string;
@@ -390,11 +427,19 @@ export const useWebRTC = (options?: { onConnectionFailed?: () => void }) => {
     try {
 
       await pc.setRemoteDescription(new RTCSessionDescription(payload.answer));
+      await flushQueuedCandidates();
 
     } catch (err) {
       console.error("Lỗi khi nạp Reconnect Answer ở phía Caller:", err);
     }
   };
+
+  // Tự động đóng WebRTC khi unmount
+  useEffect(() => {
+    return () => {
+      closeWebRTC();
+    };
+  }, []);
 
   return {
     remoteStream,
@@ -419,6 +464,8 @@ export const useWebRTC = (options?: { onConnectionFailed?: () => void }) => {
     answerCall,
     closeWebRTC,
     handleReceiveReconnect,
-    handleReceiveReconnectAnswer
+    handleReceiveReconnectAnswer,
+    handleAddIceCandidate,
+    flushQueuedCandidates,
   };
 };

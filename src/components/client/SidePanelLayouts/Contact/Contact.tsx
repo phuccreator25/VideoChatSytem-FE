@@ -166,11 +166,12 @@ export function ContactsView() {
               }}
             >
               <IconButton
+                aria-label="Contact invitations"
                 onClick={invitationHandlers.handleOpenInvitationPopover}
                 sx={{
                   color: "#7d84a0",
                   "&:hover": {
-                    bgcolor: "rgba(111, 99, 246, 0.08)",
+                    bgcolor: "rgba(10, 9, 15, 0.08)", 
                     color: "#6f63f6",
                   },
                 }}

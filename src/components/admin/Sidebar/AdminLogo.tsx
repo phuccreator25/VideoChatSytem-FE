@@ -30,7 +30,7 @@ export const AdminLogo = ({ collapsed = false }: AdminLogoProps) => {
           color: "inherit",
         }}
       >
-        {/* Soft Purple Pill Logo Box matching Orbit */}
+        {/* Soft Purple Pill Logo Box matching */}
         <Box
           sx={{
             width: 38,
@@ -52,13 +52,14 @@ export const AdminLogo = ({ collapsed = false }: AdminLogoProps) => {
             variant="h6"
             sx={{
               fontWeight: 700,
-              fontSize: "1.25rem",
+              fontSize: "0.85rem",
               letterSpacing: "-0.02em",
               color: "#0F172A",
               fontFamily: "'Inter', sans-serif",
+              
             }}
           >
-            Orbit
+            VideoChat-System
           </Typography>
         )}
       </Box>

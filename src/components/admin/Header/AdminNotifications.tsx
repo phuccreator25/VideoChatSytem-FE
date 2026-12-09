@@ -102,7 +102,7 @@ export const AdminNotifications = () => {
         >
           <NotificationsNoneRoundedIcon sx={{ fontSize: 20 }} />
 
-          {/* Cyan / Sky Notification Dot matching Orbit mockup */}
+          {/* Cyan / Sky Notification Dot */}
           {unreadCount > 0 && (
             <Box
               sx={{

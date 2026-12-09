@@ -6,12 +6,11 @@ import Button from "@mui/material/Button";
 import CircularProgress from "@mui/material/CircularProgress";
 import Dialog from "@mui/material/Dialog";
 import DialogContent from "@mui/material/DialogContent";
-import DialogTitle from "@mui/material/DialogTitle";
-import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import CloseIcon from "@mui/icons-material/Close";
+import PersonAddAlt1RoundedIcon from "@mui/icons-material/PersonAddAlt1Rounded";
+import { ModalHeader } from "../../../common/ModalHeader";
 
 import { Controller, useForm } from "react-hook-form";
 import { useSelector } from "react-redux";
@@ -164,53 +163,30 @@ const ModalAddContactModal: React.FC<AddContactModalProps> = ({
       transitionDuration={250}
       PaperProps={{
         sx: {
-          borderRadius: "24px",
+          borderRadius: { xs: "20px", sm: "24px" },
           backgroundColor: "#ffffff",
           border: "1px solid rgba(148, 163, 184, 0.15)",
-          boxShadow: "none",
+          boxShadow: "0 20px 44px rgba(15, 23, 42, 0.14)",
           overflow: "hidden",
-          width: 560,
+          m: { xs: 1.5, sm: 2 },
+          width: { xs: "calc(100% - 24px)", sm: 560 },
           maxWidth: "95vw",
+          maxHeight: { xs: "calc(100dvh - 24px)", sm: "calc(100dvh - 64px)" },
+          display: "flex",
+          flexDirection: "column",
         },
       }}
     >
-      <DialogTitle
-        sx={{
-          px: 3.5,
-          pt: 3.5,
-          pb: 2,
-          fontSize: 20,
-          fontWeight: 800,
-          background: "linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)",
-          WebkitBackgroundClip: "text",
-          WebkitTextFillColor: "transparent",
-          borderBottom: "1px solid rgba(148, 163, 184, 0.08)",
-          position: "relative",
-        }}
-      >
-        Add Contact
-        <IconButton
-          onClick={handleClose}
-          size="small"
-          sx={{
-            position: "absolute",
-            right: 16,
-            top: 20,
-            color: "#64748b",
-            bgcolor: "rgba(148, 163, 184, 0.08)",
-            transition: "all 0.2s ease",
-            "&:hover": {
-              bgcolor: "rgba(148, 163, 184, 0.16)",
-              transform: "rotate(90deg)",
-            },
-          }}
-        >
-          <CloseIcon fontSize="small" />
-        </IconButton>
-      </DialogTitle>
+      <ModalHeader
+        title="Add Contact"
+        subtitle="Search by username or email to send a friend request"
+        icon={<PersonAddAlt1RoundedIcon />}
+        tone="indigo"
+        onClose={handleClose}
+      />
 
-      <form onSubmit={handleSubmit(onAddContact)}>
-        <DialogContent sx={{ px: 3.5, py: 3.5 }}>
+      <form onSubmit={handleSubmit(onAddContact)} style={{ display: "flex", flexDirection: "column", minHeight: 0, flex: 1 }}>
+        <DialogContent sx={{ p: { xs: 2.25, sm: 3 }, overflowY: "auto", minHeight: 0 }}>
           <Stack spacing={3.5}>
             <Box>
               <Typography

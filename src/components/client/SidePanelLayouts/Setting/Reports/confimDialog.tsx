@@ -3,14 +3,12 @@ import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
-import DialogTitle from "@mui/material/DialogTitle";
-import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
-import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import CircularProgress from "@mui/material/CircularProgress";
 import Zoom from "@mui/material/Zoom";
 import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
+import { ModalHeader } from "../../../common/ModalHeader";
 import type { IReportTicket } from "../../../../../types/Report.type";
 
 export default function DialogConfirmCancel({
@@ -41,50 +39,22 @@ export default function DialogConfirmCancel({
                     border: '1px solid rgba(239, 68, 68, 0.15)',
                     boxShadow: '0 20px 40px -15px rgba(0, 0, 0, 0.15)',
                     overflow: 'hidden',
-                    p: 1,
+                    m: { xs: 1.5, sm: 2 },
+                    width: { xs: 'calc(100% - 24px)', sm: '100%' },
+                    maxHeight: { xs: 'calc(100dvh - 24px)', sm: 'calc(100dvh - 64px)' },
+                    display: 'flex',
+                    flexDirection: 'column',
                 },
             }}
         >
-            <DialogTitle
-                sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    pb: 1,
-                    pt: 2,
-                    px: 2.5,
-                }}
-            >
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                    <Box
-                        sx={{
-                            width: 40,
-                            height: 40,
-                            borderRadius: '12px',
-                            display: 'grid',
-                            placeItems: 'center',
-                            bgcolor: 'rgba(239, 68, 68, 0.1)',
-                            color: '#DC2626',
-                        }}
-                    >
-                        <WarningAmberRoundedIcon sx={{ fontSize: 24 }} />
-                    </Box>
-                    <Typography sx={{ fontSize: '1.1rem', fontWeight: 700, color: '#0F172A' }}>
-                        Revoke Report
-                    </Typography>
-                </Box>
-                <IconButton
-                    size="small"
-                    onClick={handleCloseRevokeDialog}
-                    disabled={isRevoking}
-                    sx={{
-                        color: '#94A3B8',
-                        '&:hover': { bgcolor: '#F1F5F9', color: '#475569' },
-                    }}
-                >
-                    <CloseRoundedIcon sx={{ fontSize: 18 }} />
-                </IconButton>
-            </DialogTitle>
+            <ModalHeader
+                title="Revoke Report"
+                subtitle="Confirm withdrawing this pending report ticket"
+                icon={<WarningAmberRoundedIcon />}
+                tone="danger"
+                onClose={handleCloseRevokeDialog}
+                closeDisabled={isRevoking}
+            />
 
             <DialogContent sx={{ px: 2.5, py: 1.5 }}>
                 <Typography sx={{ fontSize: '13.5px', color: '#334155', lineHeight: 1.6 }}>

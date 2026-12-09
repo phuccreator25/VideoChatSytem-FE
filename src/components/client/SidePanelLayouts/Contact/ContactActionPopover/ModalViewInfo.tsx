@@ -4,8 +4,9 @@ import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
-import DialogTitle from "@mui/material/DialogTitle";
 import Divider from "@mui/material/Divider";
+import PersonOutlineRoundedIcon from "@mui/icons-material/PersonOutlineRounded";
+import { ModalHeader } from "../../../common/ModalHeader";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
@@ -66,238 +67,238 @@ export function ViewUserInfoModal({
             transitionDuration={250}
             PaperProps={{
                 sx: {
-                    borderRadius: "24px",
+                    borderRadius: { xs: "20px", sm: "24px" },
                     backgroundColor: "#ffffff",
-                    border: "1px solid rgba(148, 163, 184, 0.15)",
-                    boxShadow: "none",
+                    border: "1px solid rgba(148, 163, 184,   0.15)",
+                    boxShadow: "0 20px 44px rgba(15, 23, 42, 0.14)",
                     overflow: "hidden",
-                    m: 0,
+                    m: { xs: 1.5, sm: 2 },
+                    width: { xs: "calc(100% - 24px)", sm: "100%" },
+                    maxHeight: { xs: "calc(100dvh - 24px)", sm: "calc(100dvh - 64px)" },
+                    display: "flex",
+                    flexDirection: "column",
                 },
             }}
         >
-            <DialogTitle
-                sx={{
-                    px: 3.5,
-                    pt: 3,
-                    pb: 2,
-                    fontSize: 20,
-                    fontWeight: 800,
-                    background: "linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)",
-                    WebkitBackgroundClip: "text",
-                    WebkitTextFillColor: "transparent",
-                    borderBottom: "1px solid rgba(148, 163, 184, 0.08)",
-                }}
-            >
-                Account information
-            </DialogTitle>
+            <ModalHeader
+                title="Account information"
+                subtitle="View contact profile and connection details"
+                icon={<PersonOutlineRoundedIcon />}
+                tone="indigo"
+                onClose={onClose}
+            />
 
             <DialogContent
                 sx={{
-                    px: 3.5,
-                    py: 3,
-                    backgroundColor: "transparent",
-                    maxHeight: 560,
+                    p: { xs: 2, sm: 2.5 },
+                    overflowY: "auto",
+                    minHeight: 0,
+                    backgroundColor: "#f8fafc",
                     ...scrollSx,
                 }}
             >
-                <Box
-                    sx={{
-                        display: "flex",
-                        flexDirection: "column",
-                        alignItems: "center",
-                        textAlign: "center",
-                    }}
-                >
+                <Stack spacing={2}>
+                    {/* Profile Hero Card */}
                     <Box
                         sx={{
-                            position: "relative",
-                            mb: 2.5,
-                        }}
-                    >
-                        <Avatar
-                            src={user?.avatar || undefined}
-                            alt={displayName}
-                            sx={{
-                                width: 92,
-                                height: 92,
-                                fontSize: 32,
-                                fontWeight: 800,
-                                bgcolor: user?.avatar ? undefined : "linear-gradient(135deg, #e0e7ff 0%, #ede9fe 100%)",
-                                color: "#4f46e5",
-                                border: "3px solid #ffffff",
-                                boxShadow: "0 8px 24px rgba(79, 70, 229, 0.12)",
-                            }}
-                        >
-                            {avatarLetter}
-                        </Avatar>
-                    </Box>
-
-                    <Box
-                        sx={{
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            gap: 0.5,
-                            mb: 0.5,
-                        }}
-                    >
-                        <Typography
-                            sx={{
-                                fontSize: 24,
-                                fontWeight: 800,
-                                color: "#0f172a",
-                                letterSpacing: "-0.02em",
-                            }}
-                        >
-                            {displayName}
-                        </Typography>
-
-                        <IconButton
-                            size="small"
-                            onClick={() => setOpenSetNicknameModal(true)}
-                            sx={{
-                                color: "#4f46e5",
-                                p: 0.75,
-                                bgcolor: "rgba(79, 70, 229, 0.05)",
-                                transition: "all 0.2s ease",
-                                "&:hover": {
-                                    backgroundColor: "rgba(79, 70, 229, 0.12)",
-                                    transform: "scale(1.08)",
-                                },
-                            }}
-                        >
-                            <EditRoundedIcon sx={{ fontSize: 16 }} />
-                        </IconButton>
-                    </Box>
-
-                    {user?.nickname && (
-                        <Typography
-                            sx={{
-                                mt: 0.5,
-                                fontSize: 14,
-                                color: "#64748b",
-                                fontWeight: 500,
-                            }}
-                        >
-                            {user.fullname}
-                        </Typography>
-                    )}
-
-                    {user?.isBlocked ? (
-                        <Typography
-                            sx={{
-                                mt: 2,
-                                fontSize: 14,
-                                color: "#ef4444",
-                                fontWeight: 600,
-                                mb: 1.5,
-                                px: 2,
-                                py: 1,
-                                bgcolor: "rgba(239, 68, 68, 0.06)",
-                                border: "1px solid rgba(239, 68, 68, 0.15)",
-                                borderRadius: "12px",
-                            }}
-                        >
-                            Unblock this person to send messages and make calls.
-                        </Typography>
-                    ) : (
-                        <Stack
-                            direction="row"
-                            spacing={2}
-                            sx={{
-                                mt: 3,
-                                mb: 3.5,
-                                width: "100%",
-                                justifyContent: "center",
-                            }}
-                        >
-                            <Button
-                                variant="contained"
-                                startIcon={<CallRoundedIcon />}
-                                onClick={() => {
-                                    if (!user) return;
-                                    dispatch(openCallModal({ type: "voice", targetUser: user }));
-                                    onClose();
-                                }}
-                                sx={{
-                                    flex: 1,
-                                    maxWidth: 140,
-                                    height: 44,
-                                    textTransform: "none",
-                                    fontSize: 15,
-                                    fontWeight: 700,
-                                    color: "#ffffff",
-                                    background: "linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)",
-                                    boxShadow: "0 8px 20px rgba(79, 70, 229, 0.25)",
-                                    borderRadius: "14px",
-                                    transition: "all 0.22s ease",
-                                    "&:hover": {
-                                        background: "linear-gradient(135deg, #4338ca 0%, #6d28d9 100%)",
-                                        boxShadow: "0 10px 24px rgba(79, 70, 229, 0.35)",
-                                        transform: "translateY(-1.5px)",
-                                    },
-                                }}
-                            >
-                                Call
-                            </Button>
-
-                            <Button
-                                variant="outlined"
-                                startIcon={<ChatBubbleRoundedIcon />}
-                                onClick={() => {
-                                    if (!user?.userId) return;
-                                    handleOpenConversation(user?.userId);
-                                    onClose()
-                                }}
-                                sx={{
-                                    flex: 1,
-                                    maxWidth: 140,
-                                    height: 44,
-                                    textTransform: "none",
-                                    fontSize: 15,
-                                    fontWeight: 700,
-                                    color: "#4f46e5",
-                                    borderColor: "rgba(79, 70, 229, 0.28)",
-                                    bgcolor: "rgba(79, 70, 229, 0.02)",
-                                    borderRadius: "14px",
-                                    transition: "all 0.22s ease",
-                                    "&:hover": {
-                                        borderColor: "#4f46e5",
-                                        backgroundColor: "rgba(79, 70, 229, 0.06)",
-                                        transform: "translateY(-1.5px)",
-                                    },
-                                }}
-                            >
-                                Message
-                            </Button>
-                        </Stack>
-                    )}
-
-                    <Box
-                        sx={{
-                            width: "100%",
-                            border: "1px solid rgba(148, 163, 184, 0.12)",
                             borderRadius: "18px",
+                            bgcolor: "#ffffff",
+                            border: "1px solid rgba(148, 163, 184, 0.14)",
+                            boxShadow: "0 4px 16px rgba(15, 23, 42, 0.04)",
                             overflow: "hidden",
-                            mb: 3,
-                            bgcolor: "rgba(248, 250, 252, 0.55)",
+                            textAlign: "center",
                         }}
                     >
                         <Box
                             sx={{
-                                px: 2.5,
-                                py: 1.75,
-                                backgroundColor: "rgba(111, 99, 246, 0.03)",
-                                borderBottom: "1px solid rgba(148, 163, 184, 0.08)",
+                                height: 64,
+                                background: "linear-gradient(135deg, #4f46e5 0%, #6366f1 55%, #ec4899 100%)",
+                            }}
+                        />
+
+                        <Box sx={{ px: 2.5, pb: 2.5, display: "flex", flexDirection: "column", alignItems: "center" }}>
+                            <Avatar
+                                src={user?.avatar || undefined}
+                                alt={displayName}
+                                sx={{
+                                    width: { xs: 72, sm: 80 },
+                                    height: { xs: 72, sm: 80 },
+                                    mt: "-38px",
+                                    mb: 1.25,
+                                    fontSize: { xs: 26, sm: 30 },
+                                    fontWeight: 800,
+                                    bgcolor: user?.avatar ? undefined : "#e0e7ff",
+                                    color: "#4f46e5",
+                                    border: "3px solid #ffffff",
+                                    boxShadow: "0 8px 20px rgba(79, 70, 229, 0.16)",
+                                }}
+                            >
+                                {avatarLetter}
+                            </Avatar>
+
+                            <Box
+                                sx={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                    gap: 0.75,
+                                }}
+                            >
+                                <Typography
+                                    sx={{
+                                        fontSize: { xs: 19, sm: 21 },
+                                        fontWeight: 700,
+                                        color: "#0f172a",
+                                        letterSpacing: "-0.015em",
+                                    }}
+                                >
+                                    {displayName}
+                                </Typography>
+
+                                <IconButton
+                                    size="small"
+                                    onClick={() => setOpenSetNicknameModal(true)}
+                                    sx={{
+                                        color: "#4f46e5",
+                                        p: 0.6,
+                                        bgcolor: "rgba(79, 70, 229, 0.08)",
+                                        transition: "all 0.2s ease",
+                                        "&:hover": {
+                                            backgroundColor: "rgba(79, 70, 229, 0.14)",
+                                            transform: "scale(1.06)",
+                                        },
+                                    }}
+                                >
+                                    <EditRoundedIcon sx={{ fontSize: 15 }} />
+                                </IconButton>
+                            </Box>
+
+                            {user?.nickname && (
+                                <Typography
+                                    sx={{
+                                        mt: 0.25,
+                                        fontSize: 13,
+                                        color: "#64748b",
+                                        fontWeight: 500,
+                                    }}
+                                >
+                                    {user.fullname}
+                                </Typography>
+                            )}
+
+                            {user?.isBlocked ? (
+                                <Typography
+                                    sx={{
+                                        mt: 2,
+                                        fontSize: 13,
+                                        color: "#ef4444",
+                                        fontWeight: 600,
+                                        px: 2,
+                                        py: 1,
+                                        bgcolor: "rgba(239, 68, 68, 0.06)",
+                                        border: "1px solid rgba(239, 68, 68, 0.15)",
+                                        borderRadius: "12px",
+                                    }}
+                                >
+                                    Unblock this person to send messages and make calls.
+                                </Typography>
+                            ) : (
+                                <Stack
+                                    direction="row"
+                                    spacing={1.5}
+                                    sx={{
+                                        mt: 2,
+                                        width: "100%",
+                                        justifyContent: "center",
+                                    }}
+                                >
+                                    <Button
+                                        variant="contained"
+                                        startIcon={<CallRoundedIcon sx={{ fontSize: 18 }} />}
+                                        onClick={() => {
+                                            if (!user) return;
+                                            dispatch(openCallModal({ type: "voice", targetUser: user }));
+                                            onClose();
+                                        }}
+                                        sx={{
+                                            flex: 1,
+                                            maxWidth: 145,
+                                            height: 40,
+                                            textTransform: "none",
+                                            fontSize: 14,
+                                            fontWeight: 600,
+                                            color: "#ffffff",
+                                            background: "linear-gradient(135deg, #4f46e5 0%, #6366f1 100%)",
+                                            boxShadow: "0 6px 16px rgba(79, 70, 229, 0.22)",
+                                            borderRadius: "12px",
+                                            transition: "all 0.2s ease",
+                                            "&:hover": {
+                                                background: "linear-gradient(135deg, #4338ca 0%, #4f46e5 100%)",
+                                                boxShadow: "0 8px 20px rgba(79, 70, 229, 0.3)",
+                                            },
+                                        }}
+                                    >
+                                        Call
+                                    </Button>
+
+                                    <Button
+                                        variant="outlined"
+                                        startIcon={<ChatBubbleRoundedIcon sx={{ fontSize: 18 }} />}
+                                        onClick={() => {
+                                            if (!user?.userId) return;
+                                            handleOpenConversation(user?.userId);
+                                            onClose();
+                                        }}
+                                        sx={{
+                                            flex: 1,
+                                            maxWidth: 145,
+                                            height: 40,
+                                            textTransform: "none",
+                                            fontSize: 14,
+                                            fontWeight: 600,
+                                            color: "#4f46e5",
+                                            borderColor: "rgba(79, 70, 229, 0.28)",
+                                            bgcolor: "rgba(79, 70, 229, 0.03)",
+                                            borderRadius: "12px",
+                                            transition: "all 0.2s ease",
+                                            "&:hover": {
+                                                borderColor: "#4f46e5",
+                                                backgroundColor: "rgba(79, 70, 229, 0.08)",
+                                            },
+                                        }}
+                                    >
+                                        Message
+                                    </Button>
+                                </Stack>
+                            )}
+                        </Box>
+                    </Box>
+
+                    {/* Personal Information Card */}
+                    <Box
+                        sx={{
+                            width: "100%",
+                            border: "1px solid rgba(148, 163, 184, 0.14)",
+                            borderRadius: "16px",
+                            overflow: "hidden",
+                            bgcolor: "#ffffff",
+                        }}
+                    >
+                        <Box
+                            sx={{
+                                px: 2,
+                                py: 1.25,
+                                backgroundColor: "rgba(248, 250, 252, 0.8)",
+                                borderBottom: "1px solid rgba(148, 163, 184, 0.1)",
                             }}
                         >
                             <Typography
                                 sx={{
-                                    fontSize: 14,
-                                    fontWeight: 800,
+                                    fontSize: 12,
+                                    fontWeight: 700,
                                     color: "#4f46e5",
                                     textAlign: "left",
-                                    letterSpacing: "0.02em",
+                                    letterSpacing: "0.04em",
                                     textTransform: "uppercase",
                                 }}
                             >
@@ -305,25 +306,23 @@ export function ViewUserInfoModal({
                             </Typography>
                         </Box>
 
-                        <Box sx={{ px: 2.5, py: 1.75 }}>
+                        <Box sx={{ px: 2, py: 1.35 }}>
                             <Typography
                                 sx={{
-                                    fontSize: 12,
-                                    fontWeight: 700,
+                                    fontSize: 11.5,
+                                    fontWeight: 600,
                                     color: "#94a3b8",
-                                    mb: 0.5,
+                                    mb: 0.25,
                                     textAlign: "left",
-                                    textTransform: "uppercase",
-                                    letterSpacing: "0.04em",
                                 }}
                             >
                                 Full name
                             </Typography>
                             <Typography
                                 sx={{
-                                    fontSize: 15,
+                                    fontSize: 14,
                                     fontWeight: 600,
-                                    color: "#1e293b",
+                                    color: "#0f172a",
                                     textAlign: "left",
                                 }}
                             >
@@ -331,27 +330,25 @@ export function ViewUserInfoModal({
                             </Typography>
                         </Box>
 
-                        <Divider sx={{ borderColor: "rgba(148, 163, 184, 0.08)" }} />
+                        <Divider sx={{ borderColor: "rgba(148, 163, 184, 0.1)" }} />
 
-                        <Box sx={{ px: 2.5, py: 1.75 }}>
+                        <Box sx={{ px: 2, py: 1.35 }}>
                             <Typography
                                 sx={{
-                                    fontSize: 12,
-                                    fontWeight: 700,
+                                    fontSize: 11.5,
+                                    fontWeight: 600,
                                     color: "#94a3b8",
-                                    mb: 0.5,
+                                    mb: 0.25,
                                     textAlign: "left",
-                                    textTransform: "uppercase",
-                                    letterSpacing: "0.04em",
                                 }}
                             >
                                 Email
                             </Typography>
                             <Typography
                                 sx={{
-                                    fontSize: 15,
+                                    fontSize: 14,
                                     fontWeight: 600,
-                                    color: "#1e293b",
+                                    color: "#0f172a",
                                     textAlign: "left",
                                     wordBreak: "break-word",
                                 }}
@@ -361,11 +358,12 @@ export function ViewUserInfoModal({
                         </Box>
                     </Box>
 
+                    {/* Actions Card */}
                     <Box
                         sx={{
                             width: "100%",
-                            border: "1px solid rgba(148, 163, 184, 0.12)",
-                            borderRadius: "18px",
+                            border: "1px solid rgba(148, 163, 184, 0.14)",
+                            borderRadius: "16px",
                             overflow: "hidden",
                             bgcolor: "#ffffff",
                         }}
@@ -376,19 +374,19 @@ export function ViewUserInfoModal({
                                 setOpenModalBlock(true);
                                 onClose();
                             }}
-                            startIcon={<BlockRoundedIcon />}
+                            startIcon={<BlockRoundedIcon sx={{ fontSize: 19 }} />}
                             sx={{
                                 justifyContent: "flex-start",
-                                px: 2.5,
-                                py: 1.75,
+                                px: 2,
+                                py: 1.4,
                                 textTransform: "none",
-                                fontSize: 15,
-                                fontWeight: 700,
+                                fontSize: 14,
+                                fontWeight: 600,
                                 color: "#4f46e5",
                                 borderRadius: 0,
                                 transition: "all 0.18s ease",
                                 "&:hover": {
-                                    backgroundColor: "rgba(79, 70, 229, 0.04)",
+                                    backgroundColor: "rgba(79, 70, 229, 0.05)",
                                     color: "#3730a3",
                                 },
                             }}
@@ -396,7 +394,7 @@ export function ViewUserInfoModal({
                             {user?.isBlocked ? "Unblock messages and calls" : "Block messages and calls"}
                         </Button>
 
-                        <Divider sx={{ borderColor: "rgba(148, 163, 184, 0.08)" }} />
+                        <Divider sx={{ borderColor: "rgba(148, 163, 184, 0.1)" }} />
 
                         <Button
                             fullWidth
@@ -404,19 +402,19 @@ export function ViewUserInfoModal({
                                 setOpenModalRemove(true);
                                 onClose();
                             }}
-                            startIcon={<DeleteOutlineRoundedIcon />}
+                            startIcon={<DeleteOutlineRoundedIcon sx={{ fontSize: 19 }} />}
                             sx={{
                                 justifyContent: "flex-start",
-                                px: 2.5,
-                                py: 1.75,
+                                px: 2,
+                                py: 1.4,
                                 textTransform: "none",
-                                fontSize: 15,
-                                fontWeight: 700,
+                                fontSize: 14,
+                                fontWeight: 600,
                                 color: "#ef4444",
                                 borderRadius: 0,
                                 transition: "all 0.18s ease",
                                 "&:hover": {
-                                    backgroundColor: "rgba(239, 68, 68, 0.04)",
+                                    backgroundColor: "rgba(239, 68, 68, 0.05)",
                                     color: "#b91c1c",
                                 },
                             }}
@@ -424,37 +422,37 @@ export function ViewUserInfoModal({
                             Remove from friends
                         </Button>
                     </Box>
-                </Box>
+                </Stack>
             </DialogContent>
 
             <DialogActions
                 sx={{
-                    px: 3.5,
-                    py: 2.5,
-                    borderTop: "1px solid rgba(148, 163, 184, 0.08)",
+                    px: { xs: 2, sm: 2.5 },
+                    py: 1.5,
+                    borderTop: "1px solid rgba(148, 163, 184, 0.12)",
                     justifyContent: "flex-end",
-                    bgcolor: "rgba(248, 250, 252, 0.4)",
+                    bgcolor: "rgba(248, 250, 252, 0.8)",
+                    flexShrink: 0,
                 }}
             >
                 <Button
                     onClick={onClose}
                     variant="contained"
                     sx={{
-                        minWidth: 92,
-                        height: 38,
+                        minWidth: 88,
+                        height: 36,
                         textTransform: "none",
-                        fontSize: 14.5,
-                        fontWeight: 700,
+                        fontSize: 14,
+                        fontWeight: 600,
                         color: "#475569",
-                        backgroundColor: "#f1f5f9",
+                        backgroundColor: "#e2e8f0",
                         boxShadow: "none",
-                        borderRadius: "12px",
+                        borderRadius: "10px",
                         transition: "all 0.2s ease",
                         "&:hover": {
-                            backgroundColor: "#e2e8f0",
-                            color: "#1e293b",
+                            backgroundColor: "#cbd5e1",
+                            color: "#0f172a",
                             boxShadow: "none",
-                            transform: "translateY(-1px)",
                         },
                     }}
                 >

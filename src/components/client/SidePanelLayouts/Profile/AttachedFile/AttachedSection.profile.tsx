@@ -2,6 +2,7 @@ import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import Pagination from "@mui/material/Pagination";
+import useMediaQuery from "@mui/material/useMediaQuery";
 
 import AttachmentOutlinedIcon from "@mui/icons-material/AttachmentOutlined";
 
@@ -25,6 +26,8 @@ export function AttachedFilesSection({
     loading = false,
     onChange
 }: AttachedFilesSectionProps) {
+    const isMobile = useMediaQuery("(max-width:600px)");
+
     return (
         <Box
             sx={{
@@ -73,8 +76,8 @@ export function AttachedFilesSection({
                         <AttachedFileSkeletonRow key={index} />
                     ))
                 ) : files.length > 0 ? (
-                    files.map((item) => (
-                        <AttachedFileRow key={item.messageId} item={item} />
+                    files.map((item, index) => (
+                        <AttachedFileRow key={index} item={item} />
                     ))
                 ) : (
                     <Typography
@@ -92,8 +95,8 @@ export function AttachedFilesSection({
             {totalPage > 1 && (
                 <Box
                     sx={{
-                        py: 2,
-                        px: 2.5,
+                        py: { xs: 1.5, sm: 2 },
+                        px: { xs: 1, sm: 2.5 },
                         display: "flex",
                         justifyContent: "center",
                         alignItems: "center",
@@ -106,8 +109,14 @@ export function AttachedFilesSection({
                         page={page}
                         onChange={(_event, value) => onChange(value)}
                         shape="rounded"
-                        size="medium"
+                        size={isMobile ? "small" : "medium"}
+                        siblingCount={isMobile ? 0 : 1}
+                        boundaryCount={1}
                         sx={{
+                            "& .MuiPagination-ul": {
+                                flexWrap: "nowrap",
+                                justifyContent: "center",
+                            },
                             "& .MuiPaginationItem-root": {
                                 fontSize: "0.875rem",
                                 fontWeight: 600,

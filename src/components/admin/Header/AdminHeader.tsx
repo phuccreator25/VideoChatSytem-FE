@@ -69,7 +69,7 @@ export const AdminHeader = ({
         borderBottom: "1px solid #F1F5F9",
       }}
     >
-      {/* Left Section: Menu Toggle + Orbit / Breadcrumb */}
+      {/* Left Section: Menu Toggle  / Breadcrumb */}
       <Box sx={{ display: "flex", alignItems: "center", gap: 1.75 }}>
         <IconButton
           onClick={isDesktop ? onToggleSidebar : onOpenMobileSidebar}
@@ -87,7 +87,7 @@ export const AdminHeader = ({
           <MenuRoundedIcon sx={{ fontSize: 22 }} />
         </IconButton>
 
-        {/* Breadcrumb text: Orbit / PageTitle */}
+        {/* Breadcrumb text: / PageTitle */}
         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
           <Typography
             component={Link}
@@ -100,7 +100,7 @@ export const AdminHeader = ({
               "&:hover": { color: "#64748B" },
             }}
           >
-            Orbit
+            VideoChat-System
           </Typography>
           <Typography sx={{ color: "#CBD5E1", fontSize: "0.875rem" }}>/</Typography>
           <Typography
@@ -198,7 +198,7 @@ export const AdminHeader = ({
           </IconButton>
         </Tooltip>
 
-        {/* Profile Avatar with Orbit Gradient */}
+        {/* Profile Avatar with Gradient */}
         <AdminProfileMenu onLogOut={onLogOut}/>
       </Box>
     </Box>

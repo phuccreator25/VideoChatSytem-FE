@@ -10,6 +10,7 @@ import {
   bindCallRinging,
   bindCallToggleMedia,
   bindCallToggleMediaError,
+  bindCallCandidate,
   unbindAcceptCall,
   unbindCallAnswer,
   unbindCallEnd,
@@ -19,10 +20,11 @@ import {
   unbindCallRinging,
   unbindCallToggleMedia,
   unbindCallToggleMediaError,
+  unbindCallCandidate,
 } from "../../../socket/client/callSocket.socket";
 import { useDispatch, useSelector } from "react-redux";
 import { type AppDispatch, type RootState } from "../../../redux/store";
-import { onEndCallAction, clearIceCandidates } from "../../../redux/client/call.redux";
+import { onEndCallAction } from "../../../redux/client/call.redux";
 import { enqueueSnackbar } from "notistack";
 import { useMediaStream } from "./sub-hooks/useMediaStream";
 import { useScreenShare } from "./sub-hooks/useScreenShare";
@@ -39,13 +41,11 @@ export const useVideoCall = () => {
     (state: RootState) => state.chat.userData?.userId,
   );
 
-  const callInfo = useSelector((state: RootState) => state.call.callInfo);
+  const callId = useSelector((state: RootState) => state.call.callId);
   const incomingCall = useSelector(
     (state: RootState) => state.call.incomingCall,
   );
-  const iceCandidates = useSelector(
-    (state: RootState) => state.call.iceCandidates,
-  );
+  const activeCallId = callId || incomingCall.callId;
 
   // 2. Sub-hooks
   const media = useMediaStream();
@@ -62,18 +62,14 @@ export const useVideoCall = () => {
     clearTranscript,
   } = useCallSpeechToText();
 
-  // Tự động bật ghi âm giọng nói khi cuộc gọi đã kết nối thành công
-  useEffect(() => {
-    if (webrtc.isAccepted) {
-      startListening(currentUser?.fullname || "Người dùng", callInfo || incomingCall.callId || null);
-    } else {
-      stopListening();
-    }
-  }, [webrtc.isAccepted, currentUser?.fullname, startListening, stopListening]);
-
   // 3. UI States (Duration, FullScreen, Speaker)
   const [callDuration, setCallDuration] = useState(0);
   const [isFullScreen, setIsFullScreen] = useState(false);
+
+  const isCallModalOpen = useSelector(
+    (state: RootState) => state.call.isCallModalOpen,
+  );
+  const activeCallType = isCallModalOpen.type || incomingCall.type || "video";
 
   // Giải phóng hoàn toàn phần cứng khi Cúp máy
   const closeUserMedia = () => {
@@ -84,11 +80,6 @@ export const useVideoCall = () => {
     setIsFullScreen(false);
     clearTranscript();
   };
-
-  const isCallModalOpen = useSelector(
-    (state: RootState) => state.call.isCallModalOpen,
-  );
-  const activeCallType = isCallModalOpen.type || incomingCall.type || "video";
 
   const startCallSession = async (
     stream: MediaStream | null,
@@ -113,23 +104,8 @@ export const useVideoCall = () => {
     }
   };
 
-  const makeCall = async (
-    stream?: MediaStream | null,
-    targetCalleeId?: string,
-  ) => {
-    await webrtc.makeCall({
-      localStream: stream || media.localStream,
-      targetCalleeId,
-      ortherUserId,
-      conversationId,
-      currentUserId: currentUser?._id,
-      callType: activeCallType,
-    });
-  };
-
   const endCall = async (endReason?: string) => {
     try {
-      const activeCallId = callInfo || incomingCall.callId;
       if (!activeCallId) return;
 
       stopListening();
@@ -156,25 +132,6 @@ export const useVideoCall = () => {
     };
   }, [webrtc.isAccepted]);
 
-  // Áp dụng các Ice Candidates được lưu tạm từ Redux khi peerConnection sẵn sàng
-  useEffect(() => {
-    const pc = webrtc.peerConnectionRef.current;
-
-    if (pc && webrtc.isRemoteDescSet && iceCandidates.length > 0) {
-      const candidatesToApply = [...iceCandidates];
-      dispatch(clearIceCandidates());
-
-      candidatesToApply.forEach(async (candidate) => {
-        try {
-          await pc.addIceCandidate(new RTCIceCandidate(candidate));
-          console.log("Đã add queued candidate thành công:", candidate);
-        } catch (e) {
-          console.error("Lỗi khi thêm queued ICE candidate:", e);
-        }
-      });
-    }
-  }, [iceCandidates, dispatch, webrtc.isRemoteDescSet]);
-
   // Đăng ký các sự kiện socket lắng nghe từ đối phương dùng cho Caller
   useEffect(() => {
     const handleCallAnswer = async (payload: {
@@ -183,9 +140,22 @@ export const useVideoCall = () => {
     }) => {
       if (!payload.answer || !webrtc.peerConnectionRef.current) return;
       const remoteDesc = new RTCSessionDescription(payload.answer);
+
       await webrtc.peerConnectionRef.current.setRemoteDescription(remoteDesc);
+
       console.log("Đã nhận answer từ đối phương");
+
       webrtc.setIsRemoteDescSet(true);
+      await webrtc.flushQueuedCandidates();
+    };
+
+    const handleCallCandidate = async (payload: {
+      candidate: RTCIceCandidate;
+      conversationId: string;
+    }) => {
+      if (payload?.candidate) {
+        await webrtc.handleAddIceCandidate(payload.candidate);
+      }
     };
 
     const handleAcceptCall = () => {
@@ -193,14 +163,14 @@ export const useVideoCall = () => {
     };
 
     const handleCallOffline = (payload: { callId: string }) => {
-      if (callInfo === payload.callId) {
+      if (activeCallId === payload.callId) {
         closeUserMedia();
       }
       console.log("Đối phương offline");
     };
 
     const handleCallRinging = (payload: { callId: string }) => {
-      if (callInfo === payload.callId) {
+      if (activeCallId === payload.callId) {
         webrtc.setIsRinging(true);
       }
       console.log("Cuộc gọi đang đổ chuông");
@@ -213,7 +183,7 @@ export const useVideoCall = () => {
       enabled: boolean;
     }) => {
       if (
-        callInfo !== payload.callId ||
+        activeCallId !== payload.callId ||
         payload.userIdWhoToggled === currentUser?._id
       ) {
         return;
@@ -236,7 +206,7 @@ export const useVideoCall = () => {
     };
 
     const handleCallEndFromOpponent = async (payload: { callId: string }) => {
-      if (callInfo === payload.callId) {
+      if (activeCallId === payload.callId) {
         stopListening();
         closeUserMedia();
       }
@@ -249,6 +219,7 @@ export const useVideoCall = () => {
     bindCallRinging(handleCallRinging);
     bindCallToggleMedia(handleCallToggleMedia);
     bindCallToggleMediaError(handleCallToggleMediaError);
+    bindCallCandidate(handleCallCandidate);
     return () => {
       unbindCallAnswer(handleCallAnswer);
       unbindAcceptCall(handleAcceptCall);
@@ -256,9 +227,10 @@ export const useVideoCall = () => {
       unbindCallRinging(handleCallRinging);
       unbindCallToggleMedia(handleCallToggleMedia);
       unbindCallToggleMediaError(handleCallToggleMediaError);
+      unbindCallCandidate(handleCallCandidate);
       unbindCallEnd(handleCallEndFromOpponent);
     };
-  }, [callInfo, currentUser, webrtc.isRemoteDescSet, webrtc.isAccepted]);
+  }, [activeCallId, currentUser, webrtc.isRemoteDescSet, webrtc.isAccepted]);
 
   // Cảnh báo chống bấm nhầm F5 hoặc tắt tab khi đang trong cuộc gọi
   useEffect(() => {
@@ -308,6 +280,16 @@ export const useVideoCall = () => {
     }
   }, [])
 
+  // auto bật/tắt ghi âm giọng nói theo trạng thái cuộc gọi và micro
+  useEffect(() => {
+    if (webrtc.isAccepted && !media.isAudioMuted) {
+      startListening(currentUser?.fullname || "User", activeCallId || null);
+    } else {
+      stopListening();
+    }
+  }, [webrtc.isAccepted, media.isAudioMuted, currentUser?.fullname, activeCallId, startListening, stopListening]);
+
+
   return {
     ui: {
       isAudioMuted: media.isAudioMuted,
@@ -327,7 +309,7 @@ export const useVideoCall = () => {
     data: {
       localStream: media.localStream,
       remoteStream: webrtc.remoteStream,
-      callInfo,
+      callId,
     },
     refs: {
       localVideoRef: media.localVideoRef,
@@ -336,16 +318,15 @@ export const useVideoCall = () => {
     handler: {
       openUserMedia: media.openUserMedia,
       closeUserMedia,
-      toggleAudio: () => media.toggleAudio(callInfo!, currentUser?._id),
-      toggleVideo: () => media.toggleVideo(callInfo!, currentUser?._id),
+      toggleAudio: () => media.toggleAudio(activeCallId!, currentUser?._id),
+      toggleVideo: () => media.toggleVideo(activeCallId!, currentUser?._id),
       toggleShareScreen: () =>
         screen.toggleShareScreen(
           webrtc.peerConnectionRef,
           media.localStreamRef,
-          callInfo!,
+          activeCallId!,
           currentUser?._id,
         ),
-      makeCall,
       endCall,
       startCallSession,
       setIsScreenSharing: screen.setIsScreenSharing,

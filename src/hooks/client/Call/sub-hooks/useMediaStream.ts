@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { enqueueSnackbar } from "notistack";
 import { emitToggleMedia } from "../../../../socket/client/callSocket.socket";
 
@@ -120,16 +120,16 @@ export const useMediaStream = () => {
     }
   };
 
-  const toggleAudio = (callInfo: string, currentUserId?: string) => {
+  const toggleAudio = (callId: string, currentUserId?: string) => {
     const activeStream = localStreamRef.current || localStream;
     if (activeStream) {
       activeStream.getAudioTracks().forEach((track) => {
         track.enabled = !track.enabled;
         setIsAudioMuted(!track.enabled);
 
-        if (callInfo && currentUserId) {
+        if (callId && currentUserId) {
           emitToggleMedia({
-            callId: callInfo,
+            callId: callId,
             currentUserId,
             mediaType: "audio",
             enabled: track.enabled,
@@ -139,16 +139,16 @@ export const useMediaStream = () => {
     }
   };
 
-  const toggleVideo = (callInfo: string, currentUserId?: string) => {
+  const toggleVideo = (callId: string, currentUserId?: string) => {
     const activeStream = localStreamRef.current || localStream;
     if (activeStream) {
       activeStream.getVideoTracks().forEach((track) => {
         track.enabled = !track.enabled;
         setIsVideoStopped(!track.enabled);
 
-        if (callInfo && currentUserId) {
+        if (callId && currentUserId) {
           emitToggleMedia({
-            callId: callInfo,
+            callId: callId,
             currentUserId,
             mediaType: "video",
             enabled: track.enabled,
@@ -168,6 +168,18 @@ export const useMediaStream = () => {
     setIsAudioMuted(false);
     setIsVideoStopped(false);
   };
+
+  // Tự động giải phóng toàn bộ Camera & Micro khi unmount
+  useEffect(() => {
+    return () => {
+      if (localStreamRef.current) {
+        localStreamRef.current.getTracks().forEach((track) => {
+          track.stop();
+        });
+        localStreamRef.current = null;
+      }
+    };
+  }, []);
 
   return {
     localStream,

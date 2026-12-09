@@ -86,7 +86,7 @@ export const VideoCallMediaView = ({
         />
       )}
       {/* 2. Video nền làm mờ viền (Chỉ khi Video call) */}
-      {!isAudioCall && data.remoteStream && !ui.isRemoteVideoMuted && (
+      {!isAudioCall && data.remoteStream && (!ui.isRemoteVideoMuted || ui.isRemoteScreenSharing) && (
         <video
           autoPlay
           playsInline
@@ -110,7 +110,7 @@ export const VideoCallMediaView = ({
         />
       )}
       {/* 3. Video chính hiển thị hình ảnh (Chỉ khi Video call) */}
-      {!isAudioCall && data.remoteStream && !ui.isRemoteVideoMuted && (
+      {!isAudioCall && data.remoteStream && (!ui.isRemoteVideoMuted || ui.isRemoteScreenSharing) && (
         <video
           autoPlay
           playsInline
@@ -141,7 +141,7 @@ export const VideoCallMediaView = ({
       )}
 
       {/* Floating remote mic-muted indicator on top of video */}
-      {!isAudioCall && data.remoteStream && !ui.isRemoteVideoMuted && ui.isRemoteAudioMuted && (
+      {!isAudioCall && data.remoteStream && (!ui.isRemoteVideoMuted || ui.isRemoteScreenSharing) && ui.isRemoteAudioMuted && (
         <Box
           sx={{
             position: "absolute",
@@ -286,7 +286,7 @@ export const VideoCallMediaView = ({
       )}
 
       {/* HIỂN THỊ GIAO DIỆN CONCEPT 1 (GLASSMORPHISM HOLOGRAM) KHI TẮT CAMERA, LÀ VOICE CALL HOẶC CHƯA KẾT NỐI */}
-      {(isAudioCall || !data.remoteStream || ui.isRemoteVideoMuted) && (
+      {(isAudioCall || !data.remoteStream || (ui.isRemoteVideoMuted && !ui.isRemoteScreenSharing)) && (
         <Box
           sx={{
             display: "flex",

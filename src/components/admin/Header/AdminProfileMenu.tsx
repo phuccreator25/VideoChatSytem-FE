@@ -113,7 +113,7 @@ export const AdminProfileMenu = ({ onLogOut }: { onLogOut: () => void }) => {
             />
           </Box>
           <Typography variant="caption" sx={{ color: "#64748B", fontSize: "0.75rem" }}>
-            {currentAdmin?.email || "admin@orbit.dev"}
+            {currentAdmin?.email || "admin@gmail.com"}
           </Typography>
         </Box>
 
