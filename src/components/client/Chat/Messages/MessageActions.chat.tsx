@@ -16,6 +16,7 @@ import {
 import { ReportModal } from "../Dialog/ReportModal";
 import { getFileExtension } from "../../../../helpers/client/fileType.helper";
 import { formatDate } from "../../../../helpers/formatDate.helper";
+import { useMessageSelectionContext } from "../../../../hooks/client/Chat/sub-hooks/useMessageSelection";
 
 type Props = {
   msg: MessageType;
@@ -37,6 +38,11 @@ export function MessageActions({
 
   const currentUser = useSelector((state: RootState) => state.user.currentUser);
   const chatUserData = useSelector((state: RootState) => state.chat.userData);
+  const { isSelectionMode, startSelection } = useMessageSelectionContext();
+
+  if (isSelectionMode) {
+    return null;
+  }
 
   // Không áp dụng báo cáo cho call và gif
   const isReportable = msg.type !== "call" && msg.type !== "gif";
@@ -191,6 +197,7 @@ export function MessageActions({
         variant={variant}
         message={msg}
         onReport={() => setIsReportOpen(true)}
+        onStartSelection={() => startSelection(msg.id)}
       />
 
       {(isReportable && isLeft && isReportOpen ) && (

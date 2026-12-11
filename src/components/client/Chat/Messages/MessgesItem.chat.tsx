@@ -1,5 +1,6 @@
 import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
+import Checkbox from "@mui/material/Checkbox";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useEffect, useState, memo } from "react";
@@ -41,7 +42,10 @@ export const MessageItem = memo(function MessageItem({
   onReCall,
   onCancelUpload,
   onTranslate,
-  targetLanguage
+  targetLanguage,
+  isSelectionMode = false,
+  isSelected = false,
+  onToggleSelect,
 }: {
   msg: MessageType;
   isLeft: boolean;
@@ -57,6 +61,9 @@ export const MessageItem = memo(function MessageItem({
   onCancelUpload?: (item: AbortMultipartParams) => void;
   onTranslate?: (msg: MessageType) => void;
   targetLanguage?: string;
+  isSelectionMode?: boolean;
+  isSelected?: boolean;
+  onToggleSelect?: (messageId: string) => void;
 }) {
   const attachments = getAttachments(msg);
   const hasDoneAttachments = attachments.some((att) => att.status === "done" || !!att.fileUrl || !att.status);
@@ -117,10 +124,51 @@ export const MessageItem = memo(function MessageItem({
 
   return (
     <Stack
+      direction="row"
+      alignItems="center"
+      spacing={isSelectionMode ? 1 : 0}
+      onClick={() => {
+        if (isSelectionMode) {
+          onToggleSelect?.(msg.id);
+        }
+      }}
+      sx={{
+        width: "100%",
+        borderRadius: "14px",
+        px: isSelectionMode ? 1 : 0,
+        py: isSelectionMode ? 0.5 : 0,
+        cursor: isSelectionMode ? "pointer" : "default",
+        bgcolor: isSelectionMode && isSelected ? "rgba(79, 70, 229, 0.08)" : "transparent",
+        transition: "background-color 150ms ease",
+        ...(isSelectionMode && {
+          "&:hover": {
+            bgcolor: isSelected ? "rgba(79, 70, 229, 0.12)" : "rgba(15, 23, 42, 0.04)",
+          },
+        }),
+      }}
+    >
+      {isSelectionMode && (
+        <Checkbox
+          size="small"
+          checked={Boolean(isSelected)}
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleSelect?.(msg.id);
+          }}
+          inputProps={{ "aria-label": `Select message ${msg.id}` }}
+          sx={{
+            p: 0.5,
+            flexShrink: 0,
+            color: COLORS.textMuted,
+            "&.Mui-checked": { color: COLORS.primary },
+          }}
+        />
+      )}
+    <Stack
       direction={isLeft ? "row" : "row-reverse"}
       spacing={1.5}
       alignItems="flex-end"
-      sx={{ width: "100%" }}
+      sx={{ width: "100%", minWidth: 0, flex: 1 }}
     >
       <Avatar
         src={avatar}
@@ -138,14 +186,16 @@ export const MessageItem = memo(function MessageItem({
           flexDirection: "column",
           alignItems: isLeft ? "flex-start" : "flex-end",
           width: "100%",
-          ...(!isModerated && !isRevoked && {
+          minWidth: 0,
+          maxWidth: "100%",
+          ...(!isModerated && !isRevoked && !isSelectionMode && {
             "&:hover .message-actions": {
               opacity: 1,
               pointerEvents: "auto",
             },
           }),
         }}
-        onMouseEnter={() => !isModerated && !isRevoked && setShowEmotionTrigger(true)}
+        onMouseEnter={() => !isModerated && !isRevoked && !isSelectionMode && setShowEmotionTrigger(true)}
         onMouseLeave={() => setShowEmotionTrigger(false)}
       >
         {isModerated ? (
@@ -272,12 +322,15 @@ export const MessageItem = memo(function MessageItem({
         />
       </Box>
     </Stack>
+    </Stack>
   );
 }, (prevProps, nextProps) => {
   return (
     prevProps.msg === nextProps.msg &&
     prevProps.isLeft === nextProps.isLeft &&
     prevProps.displayName === nextProps.displayName &&
-    prevProps.avatar === nextProps.avatar
+    prevProps.avatar === nextProps.avatar &&
+    prevProps.isSelectionMode === nextProps.isSelectionMode &&
+    prevProps.isSelected === nextProps.isSelected
   );
 });

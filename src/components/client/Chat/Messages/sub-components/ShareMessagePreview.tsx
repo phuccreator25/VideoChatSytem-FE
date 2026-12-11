@@ -8,27 +8,35 @@ import { COLORS } from "../../../../../utils/Colors";
 
 type ShareMessagePreviewProps = {
   message: MessageType | null;
+  messages?: MessageType[];
 }
 
-export function ShareMessagePreview({ message }: ShareMessagePreviewProps) {
-  if (!message) return null;
+export function ShareMessagePreview({ message, messages }: ShareMessagePreviewProps) {
+  const isMultiple = Boolean(messages && messages.length > 1);
+  if (!message && !isMultiple) return null;
 
   let previewContent = null;
-  if (message.type === "text") {
+  if (isMultiple && messages) {
+    previewContent = (
+      <Typography sx={{ fontSize: 13, fontWeight: 600, color: "text.secondary" }}>
+        Sharing {messages.length} selected messages
+      </Typography>
+    );
+  } else if (message?.type === "text") {
     previewContent = (
       <Typography sx={{ fontSize: 13, color: "text.secondary" }} noWrap>
         {message.content}
       </Typography>
     );
-  } else if (message.type === "gif") {
+  } else if (message?.type === "gif") {
     previewContent = (
       <Stack direction="row" spacing={1} alignItems="center">
         <GifIcon sx={{ color: COLORS.textMuted }} />
         <Typography sx={{ fontSize: 13, color: "text.secondary" }}>[GIF]</Typography>
       </Stack>
     );
-  } else if (message.type === "file") {
-    const attachments = message.attachments || [];
+  } else if (message?.type === "file") {
+    const attachments = message?.attachments || [];
     const isImg = attachments[0]?.resourceType === "image";
     previewContent = (
       <Stack direction="row" spacing={1} alignItems="center">

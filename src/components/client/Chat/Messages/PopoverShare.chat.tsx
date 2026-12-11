@@ -19,10 +19,12 @@ type Props = {
   open: boolean;
   onClose: () => void;
   message: MessageType | null;
+  messages?: MessageType[];
   onShare: (targetConversationIds: string[], messageId: string) => Promise<void>;
+  onShareMultiple?: (targetConversationIds: string[], messageIds: string[]) => Promise<void>;
 };
 
-export function PopoverShare({ open, onClose, message, onShare }: Props) {
+export function PopoverShare({ open, onClose, message, messages, onShare, onShareMultiple }: Props) {
   const dispatch = useDispatch<AppDispatch>();
 
   const allConversations = useSelector(
@@ -54,10 +56,15 @@ export function PopoverShare({ open, onClose, message, onShare }: Props) {
   };
 
   const handleShareClick = async () => {
-    if (selectedIds.length === 0 || !message) return;
+    const hasMultiple = Boolean(messages && messages.length > 1 && onShareMultiple);
+    if (selectedIds.length === 0 || (!message && !hasMultiple)) return;
     setSharing(true);
     try {
-      await onShare(selectedIds, message.id);
+      if (hasMultiple && messages && onShareMultiple) {
+        await onShareMultiple(selectedIds, messages.map((m) => m.id));
+      } else if (message) {
+        await onShare(selectedIds, message.id);
+      }
       setSelectedIds([]);
       setTimeout(() => {
         onClose();
@@ -108,7 +115,7 @@ export function PopoverShare({ open, onClose, message, onShare }: Props) {
       />
 
       <DialogContent sx={{ p: 2.5, pt: 2, pb: 1, display: "flex", flexDirection: "column", maxHeight: "68vh" }}>
-        <ShareMessagePreview message={message} />
+        <ShareMessagePreview message={message} messages={messages} />
 
         <ShareSelectedTags
           selectedIds={selectedIds}

@@ -10,6 +10,7 @@ import SaveAltIcon from "@mui/icons-material/SaveAlt";
 import RemoveCircleOutlineIcon from "@mui/icons-material/RemoveCircleOutline";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
+import CheckBoxOutlinedIcon from "@mui/icons-material/CheckBoxOutlined";
 import type { MessageType } from "../../../../types/chat.type";
 import useDownloadFile from "../../../../helpers/client/downloadFile.helper";
 import { enqueueSnackbar } from "notistack";
@@ -28,6 +29,7 @@ type Props = {
     variant?: MessageMorePopoverVariant;
     message: MessageType;
     onReport?: () => void;
+    onStartSelection?: () => void;
 };
 
 type MenuItem = {
@@ -45,6 +47,7 @@ export function MessageMorePopover({
     variant = "text",
     message,
     onReport,
+    onStartSelection,
 }: Props) {
 
     const { onHandleDownloadFile } = useDownloadFile()
@@ -147,7 +150,22 @@ export function MessageMorePopover({
         },
     ];
 
-    const mainItems = variant === "text" ? textItems : fileItems;
+    const mainItems: MenuItem[] = [
+        ...(variant === "text" ? textItems : fileItems),
+        ...(onStartSelection
+            ? [
+                {
+                    key: "select",
+                    label: "Select messages",
+                    icon: <CheckBoxOutlinedIcon sx={iconSx} />,
+                    onClick: () => {
+                        onClose();
+                        onStartSelection();
+                    },
+                },
+            ]
+            : []),
+    ];
 
     const isSender = message.senderId === currentUserId;
 
