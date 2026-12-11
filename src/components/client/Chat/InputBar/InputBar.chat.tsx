@@ -52,6 +52,7 @@ export function InputBar({
   onChange,
   onSend,
   onChangeFile,
+  onAddFiles,
   files,
   onRemoveFile,
   onApplyEmoji,
@@ -71,6 +72,7 @@ export function InputBar({
   onChange: (value: string) => void;
   onSend: () => void;
   onChangeFile: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  onAddFiles?: (files: File[]) => void;
   files: File[];
   onRemoveFile?: (index: number) => void;
   onApplyEmoji: (emoji: string) => void;
@@ -122,6 +124,37 @@ export function InputBar({
   const handleMobileFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     onChangeFile(event);
     setUtilityAnchorEl(null);
+  };
+
+  const handlePaste = (e: React.ClipboardEvent<HTMLDivElement>) => {
+    if (voiceUi.isRecording || Boolean(voiceUi.previewUrl)) return;
+    if (!onAddFiles) return;
+
+    const items = Array.from(e.clipboardData?.items || []);
+    const imageItems = items.filter(
+      (item) => item.kind === "file" && item.type.startsWith("image/")
+    );
+
+    if (imageItems.length === 0) return;
+
+    e.preventDefault();
+    const timestamp = Date.now();
+    const pastedFiles: File[] = [];
+
+    imageItems.forEach((item, index) => {
+      const file = item.getAsFile();
+      if (!file) return;
+      const ext = file.type.split("/")[1] || "png";
+      pastedFiles.push(
+        new File([file], `pasted-image-${timestamp}-${index}.${ext}`, {
+          type: file.type,
+        })
+      );
+    });
+
+    if (pastedFiles.length > 0) {
+      onAddFiles(pastedFiles);
+    }
   };
 
   return (
@@ -257,8 +290,9 @@ export function InputBar({
             }
             value={value}
             onChange={(e) => onChange(e.target.value)}
+            onPaste={handlePaste}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey && hasText) {
+              if (e.key === "Enter" && !e.shiftKey && (hasText || files.length > 0)) {
                 e.preventDefault();
                 onSend();
               }

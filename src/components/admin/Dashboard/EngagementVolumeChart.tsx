@@ -18,12 +18,12 @@ import type {
 } from "../../../types/admin/dashboardAdmin.type";
 import { WidgetStateWrapper } from "./WidgetStateWrapper";
 
-interface EngagementVolumeChartProps {
+type EngagementVolumeChartProps = {
   state: WidgetState<EngagementVolumeData>;
   onRetry: () => void;
 }
 
-interface CustomTooltipProps {
+type CustomTooltipProps = {
   active?: boolean;
   payload?: Array<{
     dataKey?: string;

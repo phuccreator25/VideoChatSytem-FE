@@ -11,7 +11,7 @@ import type {
 } from "../../../types/admin/dashboardAdmin.type";
 import { WidgetStateWrapper } from "./WidgetStateWrapper";
 
-interface CallStatusDonutCardProps {
+type CallStatusDonutCardProps = {
   state: WidgetState<CallStatusData>;
   onRetry: () => void;
   onSelectStatus: (status?: CallStatusCategory) => void;

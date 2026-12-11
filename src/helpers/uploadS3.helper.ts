@@ -80,33 +80,40 @@ const uploadMultipartFile = async (
         const uploadedParts: { PartNumber: number; ETag: string }[] = [];
 
         if (parts && parts.length > 0) {
-            const CONCURRENCY = 3;
-            for (let i = 0; i < parts.length; i += CONCURRENCY) {
-                const batch = parts.slice(i, i + CONCURRENCY);
+            const CONCURRENCY = Math.min(6, parts.length);
+            let nextIndex = 0;
 
-                const batchResults = await Promise.all(
-                    batch.map(async (part) => {
-                        const start = (part.partNumber - 1) * CHUNK_SIZE;
-                        const end = Math.min(start + CHUNK_SIZE, file.size);
-                        const chunkBlob = file.slice(start, end);
+            const uploadNextPart = async () => {
+                while (nextIndex < parts.length) {
+                    if (signal.aborted) {
+                        throw new DOMException("Aborted", "AbortError");
+                    }
 
-                        const res = await putBinaryToS3(
-                            part.presignedUrl,
-                            chunkBlob,
-                            "application/octet-stream",
-                            signal
-                        );
-                        const rawEtag = res.headers["etag"] || res.headers["ETag"] || "";
-                        const etag = rawEtag.replace(/^"|"$/g, "");
+                    const currentIndex = nextIndex++;
+                    const part = parts[currentIndex];
+                    const start = (part.partNumber - 1) * CHUNK_SIZE;
+                    const end = Math.min(start + CHUNK_SIZE, file.size);
+                    const chunkBlob = file.slice(start, end);
 
-                        return {
-                            PartNumber: part.partNumber,
-                            ETag: etag,
-                        };
-                    })
-                );
-                uploadedParts.push(...batchResults);
-            }
+                    const res = await putBinaryToS3(
+                        part.presignedUrl,
+                        chunkBlob,
+                        "application/octet-stream",
+                        signal
+                    );
+                    const rawEtag = res.headers["etag"] || res.headers["ETag"] || "";
+                    const etag = rawEtag.replace(/^"|"$/g, "");
+
+                    uploadedParts.push({
+                        PartNumber: part.partNumber,
+                        ETag: etag,
+                    });
+                }
+            };
+
+            await Promise.all(
+                Array.from({ length: CONCURRENCY }, () => uploadNextPart())
+            );
         }
 
         uploadedParts.sort((a, b) => a.PartNumber - b.PartNumber);

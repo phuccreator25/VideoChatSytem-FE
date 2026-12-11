@@ -50,6 +50,7 @@ export const AdminHeader = ({
     if (location.pathname.includes("/admin/reports")) return "Reports Management";
     if (location.pathname.includes("/admin/settings")) return "Settings";
     if (location.pathname.includes("/admin/calls")) return "Calls Management";
+    if (location.pathname.includes("/admin/backgrounds")) return "Backgrounds Management";
     return "Users Management";
   };
 

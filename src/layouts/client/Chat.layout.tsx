@@ -1,26 +1,134 @@
 import { Box, CssBaseline, ThemeProvider, createTheme, useMediaQuery } from '@mui/material';
 import LeftRail from '../../components/client/LeftRail';
 import type { RailKey } from '../../types/layout/layout.navigation.type';
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import useChatLayout from '../../hooks/client/ChatLayout/chatlayout.hook';
 import { RingingCallView } from '../../components/client/VideoCall/ringingCall.chat';
 import { VideoCallModal } from '../../components/client/VideoCall/dialogVideoCall.chat';
-import { useParams, useLocation } from 'react-router-dom';
+import { Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 import Chatbot from '../../components/client/ChatBot/Chatbot';
+import ConversationList from '../../components/client/SidePanelLayouts/ConversationList/ConversationList';
+import { Setting } from '../../components/client/SidePanelLayouts/Setting/Setting';
+import { GroupsView } from '../../components/client/SidePanelLayouts/Group/Groups';
+import { ContactsView } from '../../components/client/SidePanelLayouts/Contact/Contact';
+import { MyProfile } from '../../components/client/SidePanelLayouts/Profile/Profile';
+import { useDispatch } from 'react-redux';
+import type { AppDispatch } from '../../redux/store';
+import { connectSocket } from '../../socket/socket';
+import { onGetConversations } from '../../redux/client/conversation.redux';
 
 const theme = createTheme({});
 type ChatLayoutProps = {
-  activeRail: RailKey;
-  onRailChange: (key: RailKey) => void;
-  middlePanel: ReactNode;
-  content: ReactNode;
+  activeRail?: RailKey;
+  onRailChange?: (key: RailKey) => void;
+  middlePanel?: ReactNode;
+  content?: ReactNode;
 };
 
-export default function ChatLayout({ middlePanel, activeRail, onRailChange, content }: ChatLayoutProps) {
-  const { ui, handler } = useChatLayout(activeRail);
+const getInitialRail = (pathname: string, stateRail?: RailKey): RailKey => {
+  if (stateRail) return stateRail;
+  if (pathname.includes('/invitation')) return 'contact';
+  if (pathname.includes('/report')) return 'settings';
+  return 'messages';
+};
+
+export default function ChatLayout({
+  middlePanel,
+  activeRail: propActiveRail,
+  onRailChange: propOnRailChange,
+  content,
+}: ChatLayoutProps = {}) {
   const { conversationId } = useParams();
   const location = useLocation();
+  const navigate = useNavigate();
+  const dispatch = useDispatch<AppDispatch>();
+  const reconnectTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isMobile = useMediaQuery('(max-width:600px)');
+
+  const [internalActiveRail, setInternalActiveRail] = useState<RailKey>(() =>
+    getInitialRail(location.pathname, (location.state as { rail?: RailKey } | null)?.rail)
+  );
+
+  const activeRail = propActiveRail ?? internalActiveRail;
+  const { ui, handler } = useChatLayout(activeRail);
+
+  const handleRailChange = (nextRail: RailKey) => {
+    if (propOnRailChange) {
+      propOnRailChange(nextRail);
+      return;
+    }
+
+    setInternalActiveRail(nextRail);
+
+    if (
+      (location.pathname.includes('/invitation') && nextRail !== 'contact') ||
+      (location.pathname.includes('/report') && nextRail !== 'settings')
+    ) {
+      navigate('/chat', { state: { rail: nextRail } });
+    }
+  };
+
+  useEffect(() => {
+    if (propActiveRail !== undefined) return;
+    const stateRail = (location.state as { rail?: RailKey } | null)?.rail;
+    if (stateRail) {
+      const timer = setTimeout(() => setInternalActiveRail(stateRail), 0);
+      return () => clearTimeout(timer);
+    }
+    if (location.pathname.includes('/invitation')) {
+      const timer = setTimeout(() => setInternalActiveRail('contact'), 0);
+      return () => clearTimeout(timer);
+    }
+    if (location.pathname.includes('/report')) {
+      const timer = setTimeout(() => setInternalActiveRail('settings'), 0);
+      return () => clearTimeout(timer);
+    }
+  }, [location.pathname, location.state, propActiveRail]);
+
+  useEffect(() => {
+    if (propActiveRail !== undefined) return;
+    const socket = connectSocket();
+    if (!socket?.io) return;
+
+    const syncConversations = () => {
+      if (reconnectTimeout.current) {
+        clearTimeout(reconnectTimeout.current);
+      }
+
+      reconnectTimeout.current = setTimeout(() => {
+        dispatch(onGetConversations());
+        reconnectTimeout.current = null;
+      }, 500);
+    };
+
+    socket.io.on('reconnect', syncConversations);
+
+    return () => {
+      if (reconnectTimeout.current) {
+        clearTimeout(reconnectTimeout.current);
+        reconnectTimeout.current = null;
+      }
+
+      socket.io.off('reconnect', syncConversations);
+    };
+  }, [dispatch, propActiveRail]);
+
+  const renderMiddlePanel = () => {
+    switch (activeRail) {
+      case 'profile':
+        return <MyProfile />;
+      case 'messages':
+        return <ConversationList />;
+      case 'groups':
+        return <GroupsView />;
+      case 'contact':
+        return <ContactsView />;
+      case 'settings':
+        return <Setting onRailChange={handleRailChange} />;
+      default:
+        return <ConversationList />;
+    }
+  };
 
   const isChatActive =
     !!conversationId ||
@@ -44,7 +152,7 @@ export default function ChatLayout({ middlePanel, activeRail, onRailChange, cont
       >
         {/* Chỉ hiển thị LeftRail trên mobile khi không mở chi tiết chat */}
         {(!isMobile || !isChatActive) && (
-          <LeftRail activeRail={activeRail} onChange={onRailChange} />
+          <LeftRail activeRail={activeRail} onChange={handleRailChange} />
         )}
 
         <Box
@@ -52,7 +160,7 @@ export default function ChatLayout({ middlePanel, activeRail, onRailChange, cont
             ml: isMobile ? 0 : { sm: '88px', md: '96px' },
             px: isMobile ? (isChatActive ? 0 : 1.5) : 3,
             py: isMobile ? (isChatActive ? 0 : 1.5) : 3,
-            pb: isMobile && !isChatActive ? '80px' : (isMobile ? 0 : 3), // Chừa khoảng trống cho bottom rail khi ở danh sách chat
+            pb: isMobile && !isChatActive ? '80px' : isMobile ? 0 : 3, // Chừa khoảng trống cho bottom rail khi ở danh sách chat
             height: '100%',
             overflow: 'hidden',
             display: 'flex',
@@ -70,7 +178,7 @@ export default function ChatLayout({ middlePanel, activeRail, onRailChange, cont
                 minHeight: 0,
               }}
             >
-              {middlePanel}
+              {middlePanel ?? renderMiddlePanel()}
             </Box>
           )}
 
@@ -84,7 +192,7 @@ export default function ChatLayout({ middlePanel, activeRail, onRailChange, cont
                 width: isMobile ? '100%' : 'auto',
               }}
             >
-              {content}
+              {content ?? <Outlet />}
             </Box>
           )}
         </Box>
@@ -95,7 +203,7 @@ export default function ChatLayout({ middlePanel, activeRail, onRailChange, cont
         userData={ui.incomingCall.userData}
         onDecline={() => handler.declineCall()}
         onAccept={() => handler.acceptCall()}
-        callType={ui.incomingCall.type ?? "voice"}
+        callType={ui.incomingCall.type ?? 'voice'}
       />
 
       {ui.isCallModalOpen.isOpen && (
@@ -103,7 +211,7 @@ export default function ChatLayout({ middlePanel, activeRail, onRailChange, cont
           isOpen={ui.isCallModalOpen.isOpen}
           type={ui.isCallModalOpen.type}
           handleClose={handler.closeCallModal}
-          userData={ ui.isCallModalOpen.targetUser  || ui.incomingCall.userData || ui.userData}
+          userData={ui.isCallModalOpen.targetUser || ui.incomingCall.userData || ui.userData}
         />
       )}
 

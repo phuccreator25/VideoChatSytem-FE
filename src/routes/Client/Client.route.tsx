@@ -1,6 +1,10 @@
 import { lazy } from "react";
 import { Navigate, Outlet, Route, Routes } from "react-router-dom";
 import AuthLayout from "../../layouts/client/Auth.layout";
+import ChatLayout from "../../layouts/client/Chat.layout";
+import ChatPage from "../../pages/client/Chat/Chat.page";
+import InvitationPages from "../../pages/client/Invitation/Invitaiton.page";
+import ReportPage from "../../pages/client/Report/report.page";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../redux/store";
 
@@ -10,9 +14,6 @@ const ForgotPasswordPage = lazy(() => import("../../pages/client/Auth/ForgotPass
 const CheckEmailPage = lazy(() => import("../../pages/client/Auth/CheckEmail.page"));
 const ResetPasswordPage = lazy(() => import("../../pages/client/Auth/ResetPassword.page"));
 const ActiveSuccess = lazy(() => import("../../pages/client/Auth/ActiveSuccess.page"));
-const ChatPage = lazy(() => import("../../pages/client/Chat/Chat.page"));
-const InvitationPages = lazy(() => import("../../pages/client/Invitation/Invitaiton.page"));
-const ReportPage = lazy(() => import("../../pages/client/Report/report.page"));
 
 const CheckAuth = () => {
   const user = useSelector((state: RootState) => state.user.currentUser);
@@ -38,9 +39,11 @@ export default function ClientRoute() {
       </Route>
 
       <Route element={<CheckAuth />}>
-        <Route path="/chat/:conversationId?" element={<ChatPage />} />
-        <Route path="/invitation" element={<InvitationPages />} />
-        <Route path="/report" element={<ReportPage />} />
+        <Route element={<ChatLayout />}>
+          <Route path="/chat/:conversationId?" element={<ChatPage />} />
+          <Route path="/invitation" element={<InvitationPages />} />
+          <Route path="/report" element={<ReportPage />} />
+        </Route>
       </Route>
 
       <Route path="/" element={<HomeRedirect />} />

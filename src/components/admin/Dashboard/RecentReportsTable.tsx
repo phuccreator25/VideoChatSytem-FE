@@ -41,7 +41,7 @@ const getReasonLabel = (
   const list = targetType === 'account' ? ACCOUNT_REASONS : MESSAGE_REASONS;
   return list.find((item) => item.id === reason)?.label ?? reason;
 };
-interface RecentReportsTableProps {
+type RecentReportsTableProps = {
   state: WidgetState<RecentReportsData>;
   onRetry?: () => void;
   onViewAll?: () => void;

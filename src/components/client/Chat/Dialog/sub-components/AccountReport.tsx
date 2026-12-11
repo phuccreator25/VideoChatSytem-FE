@@ -6,6 +6,7 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import IconButton from "@mui/material/IconButton";
 import Button from "@mui/material/Button";
+import CircularProgress from "@mui/material/CircularProgress";
 import Stack from "@mui/material/Stack";
 import Avatar from "@mui/material/Avatar";
 
@@ -25,6 +26,7 @@ import type {
 import { ACCOUNT_REASONS } from "../../../../../data/Report.data";
 import { uploadReportAttachments } from "../../../../../helpers/uploadS3.helper";
 import { enqueueSnackbar } from "notistack";
+import { formatDate } from "../../../../../helpers/formatDate.helper";
 
 type typeVidenceImageItem = {
   name: string;
@@ -49,49 +51,58 @@ export function AccountReport({
   const [description, setDescription] = useState<string>("");
   const [evidenceImages, setEvidenceImages] = useState<typeVidenceImageItem[]>([]);
   const [uploadSessionId, setUploadSessionId] = useState<string | undefined>();
+  const [uploadingCount, setUploadingCount] = useState<number>(0);
 
+  const isUploading = uploadingCount > 0;
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const handleAddImage = async(e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleAddImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
 
     const remainingSlots = 3 - evidenceImages.length;
 
-    if(remainingSlots <= 0) {
+    if (remainingSlots <= 0) {
       enqueueSnackbar("You can only upload 3 files", { variant: "warning" });
       return;
     }
 
     const filesToAdd = Array.from(files).slice(0, remainingSlots);
 
-    const uploadResult = await uploadReportAttachments(filesToAdd);
-    if(!uploadResult) return
+    try {
+      setUploadingCount(filesToAdd.length);
+      const uploadResult = await uploadReportAttachments(filesToAdd);
+      if (!uploadResult) return;
 
-    const {uploadSessionId, successFiles, failedFiles} = uploadResult;
+      const { uploadSessionId: nextSessionId, successFiles, failedFiles } = uploadResult;
 
-    setUploadSessionId(uploadSessionId);
+      setUploadSessionId(nextSessionId);
 
-    const successList = successFiles?.map((item) => ({
-      name: item.file.name,
-      url: URL.createObjectURL(item.file),
-      s3Key: item.s3Key,
-      file: item.file,
-      isFailed: false,
-    }));
+      const successList = successFiles?.map((item) => ({
+        name: item.file.name,
+        url: URL.createObjectURL(item.file),
+        s3Key: item.s3Key,
+        file: item.file,
+        isFailed: false,
+      }));
 
-    const failList = failedFiles && failedFiles.length > 0 ? failedFiles?.map((item) => ({
-      name: item.file.name,
-      url: URL.createObjectURL(item.file),
-      s3Key: item.s3Key,
-      file: item.file,
-      isFailed: true,
-    })) : [];
+      const failList =
+        failedFiles && failedFiles.length > 0
+          ? failedFiles.map((item) => ({
+              name: item.file.name,
+              url: URL.createObjectURL(item.file),
+              s3Key: item.s3Key,
+              file: item.file,
+              isFailed: true,
+            }))
+          : [];
 
-    setEvidenceImages((prev) => [...prev, ...(successList ?? []), ...(failList ?? [])]);
-
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
+      setEvidenceImages((prev) => [...prev, ...(successList ?? []), ...(failList ?? [])]);
+    } finally {
+      setUploadingCount(0);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
     }
   };
 
@@ -267,7 +278,7 @@ export function AccountReport({
               }}
             >
               Status: {targetUser?.isOnline ? "Online" : "Offline"}
-              {targetUser?.lastSeen ? ` • Last seen: ${targetUser.lastSeen}` : ""}
+              {targetUser?.lastSeen ? ` • Last seen: ${formatDate(targetUser.lastSeen, true)}` : ""}
             </Typography>
           </Box>
         </Box>
@@ -512,10 +523,44 @@ export function AccountReport({
               </Box>
             ))}
 
-            {Array.from({ length: Math.max(0, 3 - evidenceImages.length) }).map((_, idx) => (
+            {Array.from({ length: uploadingCount }).map((_, idx) => (
+              <Box
+                key={`uploading-${idx}`}
+                sx={{
+                  width: 90,
+                  height: 80,
+                  borderRadius: 2.5,
+                  bgcolor: "#f8fafc",
+                  border: "1.5px dashed #818cf8",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 0.75,
+                  flexShrink: 0,
+                }}
+              >
+                <CircularProgress size={22} sx={{ color: "#6366f1" }} />
+                <Typography
+                  sx={{
+                    fontSize: "10.5px",
+                    color: "#6366f1",
+                    fontWeight: 600,
+                  }}
+                >
+                  Uploading...
+                </Typography>
+              </Box>
+            ))}
+
+            {Array.from({
+              length: Math.max(0, 3 - evidenceImages.length - uploadingCount),
+            }).map((_, idx) => (
               <Box
                 key={idx}
-                onClick={() => fileInputRef.current?.click()}
+                onClick={() => {
+                  if (!isUploading) fileInputRef.current?.click();
+                }}
                 sx={{
                   width: 90,
                   height: 80,
@@ -526,13 +571,16 @@ export function AccountReport({
                   flexDirection: "column",
                   alignItems: "center",
                   justifyContent: "center",
-                  cursor: "pointer",
+                  cursor: isUploading ? "not-allowed" : "pointer",
+                  opacity: isUploading ? 0.55 : 1,
                   transition: "all 0.16s ease",
-                  "&:hover": {
-                    bgcolor: "rgba(248, 250, 252, 0.9)",
-                    borderColor: "#94a3b8",
-                    transform: "translateY(-1px)",
-                  },
+                  "&:hover": isUploading
+                    ? {}
+                    : {
+                        bgcolor: "rgba(248, 250, 252, 0.9)",
+                        borderColor: "#94a3b8",
+                        transform: "translateY(-1px)",
+                      },
                 }}
               >
                 <AddPhotoAlternateOutlinedIcon
@@ -590,7 +638,7 @@ export function AccountReport({
 
         <Button
           variant="contained"
-          disabled={!selectedReason || evidenceImages.length === 0}
+          disabled={!selectedReason || evidenceImages.length === 0 || isUploading}
           onClick={handleSubmit}
           endIcon={<ArrowForwardRoundedIcon sx={{ fontSize: 15 }} />}
           sx={{

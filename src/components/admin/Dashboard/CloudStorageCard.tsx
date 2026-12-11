@@ -8,7 +8,7 @@ import type {
 } from "../../../types/admin/dashboardAdmin.type";
 import { WidgetStateWrapper } from "./WidgetStateWrapper";
 
-interface CloudStorageCardProps {
+type CloudStorageCardProps = {
   state: WidgetState<CloudStorageData>;
   onRetry: () => void;
 }

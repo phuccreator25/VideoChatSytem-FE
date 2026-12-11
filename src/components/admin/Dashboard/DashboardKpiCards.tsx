@@ -17,7 +17,7 @@ import type {
 } from "../../../types/admin/dashboardAdmin.type";
 import { WidgetStateWrapper } from "./WidgetStateWrapper";
 
-interface DashboardKpiCardsProps {
+type DashboardKpiCardsProps = {
   state: WidgetState<DashboardKpiData>;
   onRetry: () => void;
   onClickUsers: () => void;

@@ -205,7 +205,7 @@ export function DialogDeleteConversation({ isOpen, onClose, userData, isLoading,
               transition: "all 0.2s ease",
             }}
           >
-            Delete conversation
+            Delete
           </Button>
         </DialogActions>
       </Dialog>

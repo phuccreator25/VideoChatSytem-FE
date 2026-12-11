@@ -8,7 +8,7 @@ import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import InboxOutlinedIcon from "@mui/icons-material/InboxOutlined";
 
-interface WidgetStateWrapperProps {
+type WidgetStateWrapperProps = {
   loading: boolean;
   error: string | null;
   isEmpty?: boolean;

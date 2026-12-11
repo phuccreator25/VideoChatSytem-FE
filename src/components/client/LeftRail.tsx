@@ -174,16 +174,25 @@ export default function LeftRail({ activeRail, onChange }: LeftRailProps) {
             }
           />
 
-          <RailItem
-            title="Groups"
-            active={activeRail === "groups"}
-            onClick={() => onChange("groups")}
-            icon={
-              <GroupOutlinedIcon
-                sx={{ fontSize: { xs: 22, sm: 24, md: 26 } }}
-              />
-            }
-          />
+          <Box
+            sx={{
+              cursor: "not-allowed",
+              opacity: 0.4,
+              userSelect: "none",
+              "& > *": { pointerEvents: "none" }, // Chặn click & hover bên trong nhưng vẫn giữ icon 🚫
+            }}
+          >
+            <RailItem
+              title="Groups"
+              active={false}
+              onClick={() => {}}
+              icon={
+                <GroupOutlinedIcon
+                  sx={{ fontSize: { xs: 22, sm: 24, md: 26 } }}
+                />
+              }
+            />
+          </Box>
 
           <RailItem
             title="Contact"
