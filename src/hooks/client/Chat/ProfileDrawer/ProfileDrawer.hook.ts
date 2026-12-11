@@ -4,10 +4,9 @@ import { useState } from "react";
 import ContactApi from "../../../../api/client/Contact.api";
 import { useNavigate, useParams } from "react-router-dom";
 import ChatAPI from "../../../../api/client/Chat.api";
-import ConversationsAPI from "../../../../api/client/Conversation.api";
-import { enqueueSnackbar } from "notistack";
-import { deleteConversation, setTargetLanguageByConversation } from "../../../../redux/client/conversation.redux";
+import { setTargetLanguageByConversation } from "../../../../redux/client/conversation.redux";
 import type { FileItem, ShareLinkType } from "../../../../types/data.type";
+import { useDeleteConversation } from "../../Conversation/useDeleteConversation.hook";
 
 export const useProfileDrawer = () => {
   const [activeTab, setActiveTab] = useState(0);
@@ -28,7 +27,7 @@ export const useProfileDrawer = () => {
     conversationId ? state.conversation.targetLanguageByConversation[conversationId] || "en" : "en"
   );
 
-  const [isLoadingDelete, setIsLoadingDelete] = useState(false);
+  const { isLoadingDelete, onDeleteConversation } = useDeleteConversation();
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isLoadingTabs, setIsLoadingTabs] = useState(false);
 
@@ -136,28 +135,9 @@ export const useProfileDrawer = () => {
   };
 
   const onHandleDeleteConversation = async () => {
-    try {
-      if (!conversationId) return;
-
-      setIsLoadingDelete(true);
-
-      const res = await ConversationsAPI.onDeleteConversation(conversationId);
-
-      if (res.status === 200) {
-        await dispatch(deleteConversation({ conversationId }));
-        enqueueSnackbar('Delete Conversation Success', { variant: 'success' })
-        navigate('/chat')
-        return true;
-      }
-
-      return false;
-    } catch (error) {
-      console.log(error);
-      return false;
-    } finally {
-      setIsLoadingDelete(false);
-      setIsDeleteDialogOpen(false);
-    }
+    const isSuccess = await onDeleteConversation(conversationId);
+    setIsDeleteDialogOpen(false);
+    return isSuccess;
   };
 
   const onSelectLanguage = async (targetLanguage: string) => {

@@ -22,6 +22,8 @@ import { useSelector } from "react-redux";
 import type { RootState } from "../../../../redux/store";
 import useOpenConversation from "../../../../helpers/client/openConversation.helper";
 import SearchPopover from "./SearchResult/SearchPopover";
+import { DialogDeleteConversation } from "../../Chat/Dialog/DeleteConversation";
+import type { ConversationUserInfo } from "../../../../types/chat/chat.conversation.type";
 
 export default function ConversationList() {
   const { ui, data, handlers } = useConversation();
@@ -36,6 +38,16 @@ export default function ConversationList() {
   }));
 
   const onlineUsers = useSelector((state: RootState) => state.contact.onlineUsers);
+
+  const deleteTargetUserData: ConversationUserInfo | null = ui.deleteTarget
+    ? {
+        userId: ui.deleteTarget.userId || ui.deleteTarget.id,
+        avatar: ui.deleteTarget.avatar || "",
+        fullname: ui.deleteTarget.name,
+        isOnline: Boolean(ui.deleteTarget.isOnline),
+        isBlocked: ui.deleteTarget.isBlocked,
+      }
+    : null;
 
   return (
     <SidePanelLayout
@@ -216,7 +228,11 @@ export default function ConversationList() {
           ))
         ) : (
           conversationsWithActive.map((item: Conversation) => (
-            <ConversationItem key={item.id} item={item} />
+            <ConversationItem
+              key={item.id}
+              item={item}
+              onRequestDelete={handlers.openDeleteDialog}
+            />
           ))
         )}
       </Stack>
@@ -233,6 +249,13 @@ export default function ConversationList() {
         onSelectMessage={(conversationId, messageId) => {
           navigate(`/chat/${conversationId}?targetMessageId=${messageId}`)
         }}
+      />
+      <DialogDeleteConversation
+        isOpen={Boolean(ui.deleteTarget)}
+        onClose={() => handlers.closeDeleteDialog?.()}
+        userData={deleteTargetUserData}
+        isLoading={Boolean(ui.isDeleting)}
+        onConfirm={() => handlers.confirmDeleteConversation?.()}
       />
     </SidePanelLayout>
     

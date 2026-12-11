@@ -1,8 +1,11 @@
 import Avatar from "@mui/material/Avatar";
 import Badge from "@mui/material/Badge";
 import Box from "@mui/material/Box";
+import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
+import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
+import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
 
 import type { Conversation } from "../../../../../types/conversation/conversation.preview.type";
 import { COLORS } from "../../../../../utils/Colors";
@@ -39,7 +42,12 @@ const typingFadeIn = keyframes`
   }
 `;
 
-export function ConversationItem({ item }: { item: Conversation }) {
+type ConversationItemProps = {
+    item: Conversation;
+    onRequestDelete?: (item: Conversation) => void;
+};
+
+export function ConversationItem({ item, onRequestDelete }: ConversationItemProps) {
     const truncateText = (text = "", maxLength = 30) => {
         if (text.length <= maxLength) return text;
 
@@ -90,6 +98,10 @@ export function ConversationItem({ item }: { item: Conversation }) {
                     boxShadow: isActive
                         ? '0 14px 28px rgba(111,99,246,0.2), inset 0 1px 0 rgba(255,255,255,0.6)'
                         : '0 8px 20px rgba(15,23,42,0.08), inset 0 1px 0 rgba(255,255,255,0.7)',
+                },
+                '&:hover .conversation-delete-btn, &:focus-within .conversation-delete-btn': {
+                    opacity: 1,
+                    transform: 'scale(1)',
                 },
             }}
         >
@@ -279,7 +291,47 @@ export function ConversationItem({ item }: { item: Conversation }) {
                                 {item.time}
                             </Typography>
 
-                            {item.unread ? <CountMessageUnread count={item.unread} /> : <Box sx={{ height: 24 }} />}
+                            <Stack direction="row" alignItems="center" spacing={0.75} sx={{ minHeight: 24 }}>
+                                {onRequestDelete && (
+                                    <Tooltip title="Delete conversation" arrow placement="top">
+                                        <IconButton
+                                            size="small"
+                                            className="conversation-delete-btn"
+                                            aria-label={item.name ? `Delete conversation with ${item.name}` : "Delete conversation"}
+                                            onMouseDown={(e) => e.stopPropagation()}
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                onRequestDelete(item);
+                                            }}
+                                            sx={{
+                                                width: 26,
+                                                height: 26,
+                                                borderRadius: '9px',
+                                                color: '#ef4444',
+                                                bgcolor: 'rgba(239, 68, 68, 0.08)',
+                                                opacity: 0,
+                                                transform: 'scale(0.9)',
+                                                transition: 'all 180ms cubic-bezier(0.16, 1, 0.3, 1)',
+                                                '@media (hover: none)': {
+                                                    opacity: 0.78,
+                                                    transform: 'scale(1)',
+                                                },
+                                                '&:hover': {
+                                                    bgcolor: 'rgba(239, 68, 68, 0.16)',
+                                                    color: '#dc2626',
+                                                },
+                                                '&:focus-visible': {
+                                                    opacity: 1,
+                                                    transform: 'scale(1)',
+                                                },
+                                            }}
+                                        >
+                                            <DeleteOutlineRoundedIcon sx={{ fontSize: 16 }} />
+                                        </IconButton>
+                                    </Tooltip>
+                                )}
+                                {item.unread ? <CountMessageUnread count={item.unread} /> : null}
+                            </Stack>
                         </Stack>
                     </Stack>
                 </Box>

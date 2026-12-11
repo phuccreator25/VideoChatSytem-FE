@@ -6,6 +6,8 @@ import { useState } from "react";
 import ContactApi from "../../../api/client/Contact.api";
 import ChatAPI from "../../../api/client/Chat.api";
 import type { SearchResultContactItem, SearchResultMessageItem } from "../../../types/search.type";
+import type { Conversation } from "../../../types/conversation/conversation.preview.type";
+import { useDeleteConversation } from "./useDeleteConversation.hook";
 
 export function useConversation() {
   const dispatch = useDispatch<AppDispatch>()
@@ -14,6 +16,8 @@ export function useConversation() {
   const [searchAnchorEl, setSearchAnchorEl] = useState<HTMLElement | null>(null);
   const [searchContacts, setSearchContacts] = useState<SearchResultContactItem[]>([]);
   const [searchMessages, setSearchMessages] = useState<SearchResultMessageItem[]>([]);
+  const [deleteTarget, setDeleteTarget] = useState<Conversation | null>(null);
+  const { isLoadingDelete, onDeleteConversation } = useDeleteConversation();
 
   const conversations = useSelector(
     (state: RootState) => state.conversation.conversations
@@ -69,10 +73,30 @@ export function useConversation() {
     };
   }, [searchQuery]);
 
+  const openDeleteDialog = (conversation: Conversation) => {
+    setDeleteTarget(conversation);
+  };
+
+  const closeDeleteDialog = () => {
+    if (isLoadingDelete) return;
+    setDeleteTarget(null);
+  };
+
+  const confirmDeleteConversation = async () => {
+    if (!deleteTarget?.id) return false;
+    const isSuccess = await onDeleteConversation(deleteTarget.id);
+    if (isSuccess) {
+      setDeleteTarget(null);
+    }
+    return isSuccess;
+  };
+
   return {
     ui: {
       isSearching,
-      searchAnchorEl
+      searchAnchorEl,
+      deleteTarget,
+      isDeleting: isLoadingDelete,
     },
     data: {
       conversations,
@@ -85,7 +109,10 @@ export function useConversation() {
     handlers: {
       setIsSearching,
       setSearchQuery,
-      setSearchAnchorEl
+      setSearchAnchorEl,
+      openDeleteDialog,
+      closeDeleteDialog,
+      confirmDeleteConversation,
     }
   };
 }
