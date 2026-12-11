@@ -43,7 +43,11 @@ axiosInterceptorAdmin.interceptors.response.use(
         const message =
             error.response?.data?.message || error.message || 'An error occurred'
 
-        if (!isUnauthorized || isRefreshRequest || isLoginRequest) {
+        if (isRefreshRequest) {
+            return Promise.reject(error)
+        }
+
+        if (!isUnauthorized || isLoginRequest) {
             enqueueSnackbar(message, { variant: 'error' })
             return Promise.reject(error)
         }

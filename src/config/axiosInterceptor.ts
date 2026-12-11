@@ -49,7 +49,11 @@ axiosInterceptor.interceptors.response.use(
       return Promise.reject(error)
     }
 
-    if (!isUnauthorized || isRefreshRequest || isLoginRequest) {
+    if (isRefreshRequest) {
+      return Promise.reject(error)
+    }
+
+    if (!isUnauthorized || isLoginRequest) {
       enqueueSnackbar(message, { variant: 'error' })
       return Promise.reject(error)
     }

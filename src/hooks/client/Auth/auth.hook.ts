@@ -49,9 +49,6 @@ function useAuth() {
     } catch (error: any) {
       console.error("Register failed:", error.response?.data?.message);
       setisShowAlert(false);
-      enqueueSnackbar(error?.response?.data?.message || "Registration failed", {
-        variant: "error",
-      });
       throw error;
     } finally {
       setLoading(false);
@@ -104,10 +101,6 @@ function useAuth() {
         return;
       }
 
-      const message = error?.message || error?.response?.data?.message || "Login failed";
-      enqueueSnackbar(message, {
-        variant: "error",
-      });
       throw error;
     } finally {
       setLoading(false);
@@ -123,10 +116,6 @@ function useAuth() {
       });
     } catch (error: any) {
       console.error("Logout API failed:", error?.response?.data?.message);
-
-      enqueueSnackbar("Logged out from this device", {
-        variant: "success",
-      });
     } finally {
       disconnectSocket();
       dispatch(clearCurrentUser());
@@ -147,12 +136,6 @@ function useAuth() {
       }
     } catch (error: any) {
       console.error("Forgot failed:", error.response?.data?.message);
-      enqueueSnackbar(
-        error?.response?.data?.message || "Failed to send password reset request",
-        {
-          variant: "error",
-        }
-      );
       throw error;
     } finally {
       setLoading(false);
@@ -178,12 +161,6 @@ function useAuth() {
       }
     } catch (error: any) {
       console.error("Reset failed:", error.response?.data?.message || error.message);
-      enqueueSnackbar(
-        error?.response?.data?.message || error.message || "Failed to reset password",
-        {
-          variant: "error",
-        }
-      );
       throw error;
     } finally {
       setLoading(false);
