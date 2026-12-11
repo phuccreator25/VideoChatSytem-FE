@@ -7,6 +7,7 @@ import type { TypingSocket } from "../../../../types/chat/chat.socket.type";
 import {
   onGetConversations,
   resetUnread,
+  setConversationBackground,
   updateConversationByMessage,
 } from "../../../../redux/client/conversation.redux";
 import { setIsTyping } from "../../../../redux/client/chat.redux";
@@ -21,6 +22,9 @@ import {
   unbindDeleteMessage,
   bindRevokeMessage,
   unbindRevokeMessage,
+  bindConversationBackgroundUpdated,
+  unbindConversationBackgroundUpdated,
+  type ConversationBackgroundUpdatedSocket,
 } from "../../../../socket/client/message.socket";
 import { showTabNotification } from "../../../../helpers/client/tabNotification";
 import type { ProfileData } from "../../../../types/data.type";
@@ -113,11 +117,16 @@ export default function useMessageSocketListener({
       dispatch(onGetConversations());
     };
 
+    const handleBackgroundUpdated = (payload: ConversationBackgroundUpdatedSocket) => {
+      dispatch(setConversationBackground(payload));
+    };
+
     bindConversationReadSuccess(handleUpdateConversation);
     bindMessageNew(handleNewMessage);
     bindTypingMessageSuccess(handleTypingEvent);
     bindDeleteMessage(handleDeleteMessage);
     bindRevokeMessage(handleRevokeMessage);
+    bindConversationBackgroundUpdated(handleBackgroundUpdated);
 
     return () => {
       unbindConversationReadSuccess(handleUpdateConversation);
@@ -125,6 +134,7 @@ export default function useMessageSocketListener({
       unbindTypingMessageSuccess(handleTypingEvent);
       unbindDeleteMessage(handleDeleteMessage);
       unbindRevokeMessage(handleRevokeMessage);
+      unbindConversationBackgroundUpdated(handleBackgroundUpdated);
     };
   }, [dispatch, currentUserId, conversationId, currentUser, conversations]);
 }

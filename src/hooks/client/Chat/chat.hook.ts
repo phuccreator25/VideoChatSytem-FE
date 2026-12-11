@@ -10,6 +10,7 @@ import { setUserData, updateContactRelation } from "../../../redux/client/chat.r
 import {
   onDeletePinMessageConversation,
   setAllPinnedMessagesByConversation,
+  setConversationBackground,
   setTargetLanguageByConversation,
 } from "../../../redux/client/conversation.redux";
 import { openCallModal } from "../../../redux/client/call.redux";
@@ -22,6 +23,8 @@ import { useMessageSearch } from "./sub-hooks/useMessageSearch";
 import { useChatMessageSocket } from "./sub-hooks/useChatMessageSocket";
 import { setBlockStatus } from "../../../redux/client/block.redux";
 import { useTranslationMessage } from "./sub-hooks/useTranslateMessage";
+import { useMessageSelection } from "./sub-hooks/useMessageSelection";
+import { useChatBackground } from "./sub-hooks/useChatBackground";
 
 export function useChatFrame() {
   const { conversationId } = useParams();
@@ -66,6 +69,9 @@ export function useChatFrame() {
 
   // TRANSLATE
   const { handleTranslateMessage } = useTranslationMessage();
+
+  // BACKGROUND
+  const background = useChatBackground(conversationId);
 
   // 1. SUB-HOOK: Sub-actions Thêm/Sửa/Chấp nhận kết bạn
   const {
@@ -196,6 +202,17 @@ export function useChatFrame() {
           );
         }
 
+        if (conversationId) {
+          dispatch(
+            setConversationBackground({ // Để đồng bộ cho các bên realtime + Picker background
+              conversationId,
+              background: conversationRes.data.data.conversation.background ?? null,
+              uploadedBackgrounds:
+                conversationRes.data.data.conversation.uploadedBackgrounds || [],
+            })
+          );
+        }
+
         await emitConversationRead(conversationId);
 
         requestAnimationFrame(() => {
@@ -292,12 +309,18 @@ export function useChatFrame() {
     }
   };
 
+  const selection = useMessageSelection({
+    conversationId,
+    messages,
+    currentUserId,
+    currentUserDisplayName,
+    otherUserDisplayName: userData?.nickname || userData?.fullname || "User",
+    onShareMessage: onHandleShare,
+  });
+
   const onHandleTranslation = async (message: MessageType) => {
     const res = await handleTranslateMessage(message.id)
     if (!res) return
-
-    console.log("TRANSLATE", res);
-
 
     setMessages((prev) => {
       return prev.map((msg) => {
@@ -361,7 +384,19 @@ export function useChatFrame() {
       linkPreview,
       isLoadingLinkPreview,
       isMessagesLoading,
-      isDraggingOver
+      isDraggingOver,
+      background: background.ui,
+      selection: {
+        isSelectionMode: selection.isSelectionMode,
+        selectedIds: selection.selectedIds,
+        selectedMessages: selection.selectedMessages,
+        isSubmitting: selection.isSubmitting,
+        isShareModalOpen: selection.isShareModalOpen,
+        canCopy: selection.canCopy,
+        canShare: selection.canShare,
+        canRevoke: selection.canRevoke,
+        selectionContextValue: selection.selectionContextValue,
+      },
     },
 
     data: {
@@ -378,7 +413,8 @@ export function useChatFrame() {
       currentSearchIndex,
       highlightedMessageId,
       currentUserId,
-      targetLanguage
+      targetLanguage,
+      background: background.data,
     },
 
     handler: {
@@ -420,6 +456,16 @@ export function useChatFrame() {
       handleDragOver,
       handleDragLeave,
       handleDrop,
+      background: background.handler,
+      selection: {
+        setIsShareModalOpen: selection.setIsShareModalOpen,
+        toggleSelection: selection.toggleSelection,
+        cancelSelection: selection.cancelSelection,
+        handleCopySelected: selection.handleCopySelected,
+        handleDeleteSelected: selection.handleDeleteSelected,
+        handleRevokeSelected: selection.handleRevokeSelected,
+        handleShareSelected: selection.handleShareSelected,
+      },
     },
 
     ref: {

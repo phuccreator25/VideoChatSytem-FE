@@ -6,6 +6,7 @@ import { ProfileAdminPage } from "../../pages/admin/profileAdmin.page";
 import { CallAdminPage } from "../../pages/admin/callAdmin.page";
 import { ReportAdminPage } from "../../pages/admin/reportAdmin.page";
 import { DashboardAdminPage } from "../../pages/admin/dashboardAdmin.page";
+import { BackgroundAdminPage } from "../../pages/admin/backgroundAdmin.page";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../redux/store";
 
@@ -31,6 +32,7 @@ export default function AdminRoute() {
           <Route path="users" element={<UserAdminPage />} />
           <Route path="calls" element={<CallAdminPage />} />
           <Route path="reports" element={<ReportAdminPage />} />
+          <Route path="backgrounds" element={<BackgroundAdminPage />} />
           <Route path="profile" element={<ProfileAdminPage />} />
         </Route>
       </Route>

@@ -3,11 +3,17 @@ import ConversationsAPI from "../../api/client/Conversation.api";
 import type { Conversation } from "../../types/conversation/conversation.preview.type";
 import type { MessageType } from "../../types/chat/chat.model.type";
 import type { pinMessages } from "../../types/chat/chat.conversation.type";
+import type {
+  ConversationBackground,
+  UploadedBackgroundItem,
+} from "../../types/chat/chatBackground.type";
 
 type ConversationState = {
   conversations: Conversation[];
   pinnedMessageIdsByConversation: Record<string, pinMessages[]>;
   targetLanguageByConversation: Record<string, string>;
+  backgroundByConversation: Record<string, ConversationBackground | null>;
+  uploadedBackgroundsByConversation: Record<string, UploadedBackgroundItem[]>;
   isLoading: boolean;
 };
 
@@ -21,6 +27,8 @@ const initialState: ConversationState = {
   conversations: [],
   pinnedMessageIdsByConversation: {},
   targetLanguageByConversation: {},
+  backgroundByConversation: {},
+  uploadedBackgroundsByConversation: {},
   isLoading: false,
 };
 
@@ -295,6 +303,8 @@ const conversationSlice = createSlice({
         (conversation) => String(conversation.id) !== String(conversationId),
       );
       delete state.pinnedMessageIdsByConversation[conversationId];
+      delete state.backgroundByConversation[conversationId];
+      delete state.uploadedBackgroundsByConversation[conversationId];
     },
 
     updateConversationBlockStatus(state, action) {
@@ -308,6 +318,17 @@ const conversationSlice = createSlice({
     setTargetLanguageByConversation(state, action) {
       const { conversationId, targetLanguage } = action.payload;
       state.targetLanguageByConversation[conversationId] = targetLanguage;
+    },
+
+    setConversationBackground(state, action) {
+      const { conversationId, background, uploadedBackgrounds } = action.payload;
+      if (!conversationId) return;
+      if (background !== undefined) {
+        state.backgroundByConversation[conversationId] = background;
+      }
+      if (uploadedBackgrounds !== undefined) {
+        state.uploadedBackgroundsByConversation[conversationId] = uploadedBackgrounds;
+      }
     },
   },
 
@@ -342,6 +363,7 @@ export const {
   deleteConversation,
   updateConversationBlockStatus,
   setTargetLanguageByConversation,
+  setConversationBackground,
 } = conversationSlice.actions;
 
 export const conversationReducer = conversationSlice.reducer;

@@ -22,6 +22,11 @@ import { PinnedMessageStrip } from "./PinnedMessageStrip/pinnedMessageStrip.chat
 import { SearchDrawer } from "./SearchDrawer/SearchDrawer.chat";
 import { ProfileDrawer } from "./ProfileDrawer/ProfileDrawer.chat";
 import { MessageItemSkeleton } from "../Sketon/SkeletonLoading.chat";
+import { SelectionActionBar } from "./Messages/SelectionActionBar.chat";
+import { PopoverShare } from "./Messages/PopoverShare.chat";
+import { MessageSelectionContext } from "../../../hooks/client/Chat/sub-hooks/useMessageSelection";
+import { ChatBackgroundPicker } from "./BackgroundPicker/ChatBackgroundPicker.chat";
+import { getBackgroundPreviewStyle } from "../../../data/backgroundPreview.helper";
 
 export default function ChatFrame() {
   const {
@@ -46,6 +51,8 @@ export default function ChatFrame() {
       );
     },
   );
+
+  const activeBackground = ui.background.activeBackground;
 
   if (!data.conversationId) {
     return (
@@ -80,9 +87,10 @@ export default function ChatFrame() {
     );
   }
   return (
+    <MessageSelectionContext.Provider value={ui.selection.selectionContextValue}>
     <Paper
       elevation={0}
-      onDragOver={handler.handleDragOver}
+      onDragOver={handler.handleDragOver} // bắt sự kiện kéo thả file
       onDragLeave={handler.handleDragLeave}
       onDrop={handler.handleDrop}
       sx={{
@@ -91,6 +99,9 @@ export default function ChatFrame() {
         borderRadius: { xs: 0, sm: 5 },
         overflow: "hidden",
         bgcolor: "#eef3fb",
+        ...(activeBackground
+          ? getBackgroundPreviewStyle(activeBackground.type, activeBackground.value)
+          : {}),
         border: { xs: "none", sm: "1px solid rgba(148, 163, 184, 0.24)" },
         boxShadow: "0 20px 48px rgba(15, 23, 42, 0.14)",
         display: "flex",
@@ -98,13 +109,17 @@ export default function ChatFrame() {
         minHeight: 0,
         position: "relative",
         textAlign: "left",
+        transition: "background 0.25s ease",
         "&::before": {
           content: '""',
           position: "absolute",
           inset: 0,
           pointerEvents: "none",
-          background:
-            "radial-gradient(circle at 15% 12%, rgba(99,102,241,0.16), transparent 34%), radial-gradient(circle at 88% 92%, rgba(56,189,248,0.14), transparent 35%)",
+          background: activeBackground
+            ? activeBackground.type === "image"
+              ? "rgba(255, 255, 255, 0.14)"
+              : "transparent"
+            : "radial-gradient(circle at 15% 12%, rgba(99,102,241,0.16), transparent 34%), radial-gradient(circle at 88% 92%, rgba(56,189,248,0.14), transparent 35%)",
         },
         "& > *": {
           position: "relative",
@@ -168,13 +183,15 @@ export default function ChatFrame() {
             sx={{
               flex: 1,
               minHeight: 0,
+              minWidth: 0,
               overflowY: "auto",
+              overflowX: "hidden",
               px: { xs: 2, sm: 3, md: 3.5 },
               py: 3,
               ...customScrollbarSx,
             }}
           >
-            <Stack spacing={3}>
+            <Stack spacing={3} sx={{ minWidth: 0, width: "100%" }}>
               {ui.isMessagesLoading ? (
                 Array.from({ length: 6 }).map((_, idx) => (
                   <Box key={`sk-${idx}`} sx={{ width: "100%", p: 0.5 }}>
@@ -227,6 +244,9 @@ export default function ChatFrame() {
                         onCancelUpload={handler.handleCancelUpload}
                         onTranslate={handler.handleTranslateMessage}
                         targetLanguage={data.targetLanguage}
+                        isSelectionMode={ui.selection.isSelectionMode}
+                        isSelected={ui.selection.selectedIds.includes(msg.id)}
+                        onToggleSelect={handler.selection.toggleSelection}
                       />
                     </Box>
                   ),
@@ -241,6 +261,38 @@ export default function ChatFrame() {
               <Box ref={messagesEndRef} />
             </Stack>
           </Box>
+
+          {ui.background.isBgPickerOpen && (
+            <ChatBackgroundPicker
+              presets={data.background.presets}
+              systemImages={data.background.systemImages}
+              uploadedBackgrounds={data.background.uploadedBackgrounds}
+              draftBackground={ui.background.draftBackground}
+              isSubmitting={ui.background.isSubmitting}
+              isUploading={ui.background.isUploading}
+              deletingBgId={ui.background.deletingBgId}
+              onSelectDraft={handler.background.setDraftBackground}
+              onUploadFile={handler.background.uploadBackgroundFile}
+              onDeleteUploaded={handler.background.deleteUploadedBackground}
+              onApply={handler.background.applyBackground}
+              onCancel={handler.background.cancelBackgroundPicker}
+            />
+          )}
+
+          {ui.selection.isSelectionMode && (
+            <SelectionActionBar
+              selectedCount={ui.selection.selectedIds.length}
+              canCopy={ui.selection.canCopy}
+              canShare={ui.selection.canShare}
+              canRevoke={ui.selection.canRevoke}
+              isSubmitting={ui.selection.isSubmitting}
+              onCopy={handler.selection.handleCopySelected}
+              onShare={() => handler.selection.setIsShareModalOpen(true)}
+              onRevoke={handler.selection.handleRevokeSelected}
+              onDelete={handler.selection.handleDeleteSelected}
+              onCancel={handler.selection.cancelSelection}
+            />
+          )}
 
           {isBlocked ? (
             <Box
@@ -359,6 +411,7 @@ export default function ChatFrame() {
             onChange={handler.setInputText}
             onSend={handler.handleSend}
             onChangeFile={handler.onChangeFile}
+            onAddFiles={handler.handleDropFiles}
             files={ui.files}
             onRemoveFile={handler.onRemoveFile}
             onApplyEmoji={handler.onApplyEmoji}
@@ -394,6 +447,16 @@ export default function ChatFrame() {
           isOpen={ui.isProfileDrawerOpen}
           onClose={handler.closeProfileDrawer}
           userData={data.userData}
+          onOpenBackgroundPicker={handler.background.openBackgroundPicker}
+        />
+
+        <PopoverShare
+          open={ui.selection.isShareModalOpen}
+          onClose={() => handler.selection.setIsShareModalOpen(false)}
+          message={ui.selection.selectedMessages[0] ?? null}
+          messages={ui.selection.selectedMessages}
+          onShare={handler.onHandleShare}
+          onShareMultiple={handler.selection.handleShareSelected}
         />
       </Box>
 
@@ -422,5 +485,6 @@ export default function ChatFrame() {
         </Box>
       )}
     </Paper>
+    </MessageSelectionContext.Provider>
   );
 }

@@ -20,6 +20,8 @@ import LockOpenOutlinedIcon from "@mui/icons-material/LockOpenOutlined";
 import DeleteRoundedIcon from "@mui/icons-material/DeleteRounded";
 import TranslateRoundedIcon from "@mui/icons-material/TranslateRounded";
 import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
+import WallpaperRoundedIcon from "@mui/icons-material/WallpaperRounded";
+import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 
 import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../../../../../redux/store";
@@ -97,6 +99,7 @@ type ProfileHeaderProps = {
   targetLanguage: string;
   onSelectLanguage: (val: string) => void;
   onOpenReportModal?: () => void;
+  onOpenBackgroundPicker?: () => void;
 };
 
 export function ProfileHeader({
@@ -114,6 +117,7 @@ export function ProfileHeader({
   targetLanguage,
   onSelectLanguage,
   onOpenReportModal,
+  onOpenBackgroundPicker,
 }: ProfileHeaderProps) {
   const dispatch = useDispatch<AppDispatch>();
 
@@ -468,6 +472,62 @@ export function ProfileHeader({
           </Select>
         </Stack>
       </Paper>
+
+      {/* Chat Background Picker Trigger */}
+      {onOpenBackgroundPicker && (
+        <Paper
+          elevation={0}
+          onClick={onOpenBackgroundPicker}
+          sx={{
+            p: 1.5,
+            px: 2,
+            borderRadius: 4.5,
+            bgcolor: "rgba(255, 255, 255, 0.45)",
+            border: "1px solid rgba(255, 255, 255, 0.5)",
+            boxShadow: "0 8px 24px rgba(15, 23, 42, 0.01)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            cursor: "pointer",
+            transition: "all 0.2s ease",
+            "&:hover": {
+              bgcolor: "rgba(255, 255, 255, 0.72)",
+              borderColor: "rgba(79, 70, 229, 0.28)",
+            },
+          }}
+        >
+          <Stack direction="row" spacing={1.5} alignItems="center">
+            <Box
+              sx={{
+                width: 34,
+                height: 34,
+                borderRadius: "50%",
+                bgcolor: "rgba(99, 102, 241, 0.1)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                color: "#6366f1",
+                flexShrink: 0,
+              }}
+            >
+              <WallpaperRoundedIcon sx={{ fontSize: 18 }} />
+            </Box>
+            <Box sx={{ textAlign: "left" }}>
+              <Typography
+                variant="body2"
+                sx={{ fontWeight: 600, color: "#334155", fontSize: "13.5px" }}
+              >
+                Chat Background
+              </Typography>
+              <Typography sx={{ fontSize: "11.5px", color: "#64748b" }}>
+                Customize chat wallpaper
+              </Typography>
+            </Box>
+          </Stack>
+
+          <ChevronRightRoundedIcon sx={{ color: "#64748b", fontSize: 20 }} />
+        </Paper>
+      )}
 
       {/* Mutual Groups Card */}
       <Paper

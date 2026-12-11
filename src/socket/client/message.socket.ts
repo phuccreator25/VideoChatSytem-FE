@@ -2,7 +2,17 @@ import type { pinMessages } from "../../types/chat/chat.conversation.type";
 import type { MessageType } from "../../types/chat/chat.model.type";
 import type { MessageReceivedPayload } from "../../types/chat/chat.payload.type";
 import type { ConversationReadSuccess, deletePinMessageSocket, reactEmotionMessageSocket, TypingSocket } from "../../types/chat/chat.socket.type";
+import type {
+  ConversationBackground,
+  UploadedBackgroundItem,
+} from "../../types/chat/chatBackground.type";
 import { getSocket } from "../socket";
+
+export type ConversationBackgroundUpdatedSocket = {
+  conversationId: string;
+  background: ConversationBackground | null;
+  uploadedBackgrounds?: UploadedBackgroundItem[];
+};
 
 export const emitConversationRead = (conversationId: string) => {
   if (!conversationId) return;
@@ -191,6 +201,22 @@ export const unbindUpdateLinkPreview = (
 ) => {
   const socket = getSocket();
   socket.off("messages:updateLinkPreview", callback);
+};
+
+
+export const bindConversationBackgroundUpdated = (
+  callback: (payload: ConversationBackgroundUpdatedSocket) => void,
+) => {
+  const socket = getSocket();
+  socket.off("conversation:background-updated", callback);
+  socket.on("conversation:background-updated", callback);
+};
+
+export const unbindConversationBackgroundUpdated = (
+  callback: (payload: ConversationBackgroundUpdatedSocket) => void,
+) => {
+  const socket = getSocket();
+  socket.off("conversation:background-updated", callback);
 };
 
 

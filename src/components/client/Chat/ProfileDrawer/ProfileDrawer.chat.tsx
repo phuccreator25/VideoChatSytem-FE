@@ -16,9 +16,10 @@ type ProfileDrawerProps = {
   isOpen: boolean;
   onClose: () => void;
   userData: ConversationUserInfo | null;
+  onOpenBackgroundPicker?: () => void;
 };
 
-export function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
+export function ProfileDrawer({ isOpen, onClose, onOpenBackgroundPicker }: ProfileDrawerProps) {
   const { ui, handlers, data } = useProfileDrawer();
   const { onHandleDownloadFile } = useDownloadFile();
 
@@ -98,6 +99,14 @@ export function ProfileDrawer({ isOpen, onClose }: ProfileDrawerProps) {
           targetLanguage={data.targetLanguage}
           onSelectLanguage={handlers.onSelectLanguage}
           onOpenReportModal={() => setIsReportModalOpen(true)}
+          onOpenBackgroundPicker={
+            onOpenBackgroundPicker
+              ? () => {
+                  onClose();
+                  onOpenBackgroundPicker();
+                }
+              : undefined
+          }
         />
 
         {/* Shared Media & Files Segment */}
