@@ -392,11 +392,6 @@ export function InputBar({
               aria-label={voiceUi.isRecording ? "Stop voice recording" : "Record voice message"}
               onClick={voiceHandler.handleVoiceClick}
               disabled={Boolean(voiceUi.previewUrl)}
-              aria-label={
-                voiceUi.isRecording
-                  ? "Stop voice recording"
-                  : "Start voice recording"
-              }
               sx={{
                 position: "absolute",
                 right: 8,
