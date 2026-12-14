@@ -7,6 +7,8 @@ import ChatAPI from "../../../../api/client/Chat.api";
 import { setTargetLanguageByConversation } from "../../../../redux/client/conversation.redux";
 import type { FileItem, ShareLinkType } from "../../../../types/data.type";
 import { useDeleteConversation } from "../../Conversation/useDeleteConversation.hook";
+import ConversationsAPI from "../../../../api/client/Conversation.api";
+import { enqueueSnackbar } from "notistack";
 
 export const useProfileDrawer = () => {
   const [activeTab, setActiveTab] = useState(0);
@@ -20,7 +22,6 @@ export const useProfileDrawer = () => {
   const [selectedMedia, setSelectedMedia] = useState<FileItem>();
 
   const { conversationId } = useParams();
-  const navigate = useNavigate()
   const dispatch = useDispatch<AppDispatch>()
 
   const targetLanguage = useSelector((state: RootState) =>
