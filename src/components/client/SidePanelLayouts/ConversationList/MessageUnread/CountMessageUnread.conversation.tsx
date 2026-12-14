@@ -9,7 +9,7 @@ export function CountMessageUnread({ count }: { count: number }) {
                 px: 0.8,
                 borderRadius: 999,
                 bgcolor: '#ffd7e5',
-                color: '#e85d8d',
+                color: '#9d174d',
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',

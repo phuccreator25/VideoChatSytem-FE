@@ -9,6 +9,13 @@ export default defineConfig({
     babel({ presets: [reactCompilerPreset()] })
   ],
   build: {
+    modulePreload: {
+      resolveDependencies(_filename, deps) {
+        return deps.filter(
+          (dep) => !dep.includes('vendor-charts') && !dep.includes('vendor-media')
+        );
+      },
+    },
     rolldownOptions: {
       output: {
         manualChunks(id) {
