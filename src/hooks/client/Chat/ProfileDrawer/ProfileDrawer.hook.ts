@@ -2,7 +2,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { type AppDispatch, type RootState } from "../../../../redux/store";
 import { useState } from "react";
 import ContactApi from "../../../../api/client/Contact.api";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import ChatAPI from "../../../../api/client/Chat.api";
 import { setTargetLanguageByConversation } from "../../../../redux/client/conversation.redux";
 import type { FileItem, ShareLinkType } from "../../../../types/data.type";
