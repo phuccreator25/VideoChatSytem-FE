@@ -99,7 +99,6 @@ export function useDashboardAdmin() {
           loading: true,
           error: errorMessage,
         });
-        console.log('updater: ', updater);
 
         switch (key) {
           case "kpis":

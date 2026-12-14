@@ -29,8 +29,8 @@ export function CallStatusDonutCard({
 
   const data = state.data;
   const showTurnAlert =
-    data !== null &&
-    data.failedRatePercent > data.failedAlertThresholdPercent;
+    Boolean(data) &&
+    data!.failedRatePercent > data!.failedAlertThresholdPercent;
 
   return (
     <WidgetStateWrapper
