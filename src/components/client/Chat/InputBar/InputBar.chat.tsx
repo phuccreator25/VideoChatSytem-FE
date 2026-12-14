@@ -90,6 +90,8 @@ export function InputBar({
 }) {
   const hasText = value.trim().length > 0;
   const hasGif = selectedGif ? true : false;
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const imageInputRef = useRef<HTMLInputElement | null>(null);
 
   const [emojiAnchorEl, setEmojiAnchorEl] = useState<HTMLElement | null>(null);
   const isEmojiOpen = Boolean(emojiAnchorEl);
@@ -239,6 +241,7 @@ export function InputBar({
 
           <Tooltip title="Delete recording">
             <IconButton
+              aria-label="Delete recording"
               onClick={voiceHandler.clearRecording}
               sx={{
                 width: 38,
@@ -386,6 +389,7 @@ export function InputBar({
             }
           >
             <IconButton
+              aria-label={voiceUi.isRecording ? "Stop voice recording" : "Record voice message"}
               onClick={voiceHandler.handleVoiceClick}
               disabled={Boolean(voiceUi.previewUrl)}
               aria-label={
@@ -442,6 +446,7 @@ export function InputBar({
         >
           {isMobile ? (
             <IconButton
+              aria-label="More attachments"
               onClick={(event) => setUtilityAnchorEl(event.currentTarget)}
               sx={{
                 width: 40,
@@ -459,6 +464,7 @@ export function InputBar({
           ) : (
             <>
               <IconButton
+                aria-label="Choose GIF"
                 onClick={(event) => setGifAnchorEl(event.currentTarget)}
                 sx={{
                   width: 40,
@@ -477,6 +483,7 @@ export function InputBar({
               </IconButton>
 
               <IconButton
+                aria-label="Choose emoji"
                 onClick={(event) => setEmojiAnchorEl(event.currentTarget)}
                 sx={{
                   color: "#475569",
@@ -491,15 +498,17 @@ export function InputBar({
               </IconButton>
 
               <IconButton
-                component="label"
+                aria-label="Attach file"
+                onClick={() => fileInputRef.current?.click()}
                 sx={{ color: "#475569", bgcolor: "rgba(255,255,255,0.72)", border: "1px solid rgba(148, 163, 184, 0.2)" }}
               >
                 <AttachFileOutlinedIcon />
-                <input hidden type="file" accept={ACCEPTED_NON_IMAGE_FILE_TYPES} multiple onChange={onChangeFile} />
               </IconButton>
+              <input ref={fileInputRef} hidden type="file" accept={ACCEPTED_NON_IMAGE_FILE_TYPES} multiple onChange={onChangeFile} />
 
               <IconButton
-                component="label"
+                aria-label="Attach image"
+                onClick={() => imageInputRef.current?.click()}
                 sx={{
                   color: "#475569",
                   bgcolor: "rgba(255,255,255,0.72)",
@@ -508,13 +517,14 @@ export function InputBar({
                 }}
               >
                 <ImageOutlinedIcon />
-                <input hidden type="file" accept="image/*" multiple onChange={onChangeFile} />
               </IconButton>
+              <input ref={imageInputRef} hidden type="file" accept="image/*" multiple onChange={onChangeFile} />
             </>
           )}
         </Stack>
 
         <IconButton
+          aria-label="Send message"
           onClick={() => {
             if (!hasText && files.length < 1 && !hasGif && !voiceData.recordedFile) return;
             console.log('1');

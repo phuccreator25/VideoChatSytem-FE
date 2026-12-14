@@ -172,6 +172,7 @@ export const MessageItem = memo(function MessageItem({
     >
       <Avatar
         src={avatar}
+        alt={displayName || "User avatar"}
         sx={{
           width: 42,
           height: 42,

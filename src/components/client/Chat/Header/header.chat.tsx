@@ -92,6 +92,7 @@ export function Header({ userData, onSearchMessage, onOpenProfileDrawer }: Heade
       >
         {isMobile && (
           <IconButton
+            aria-label="Back to messages"
             onClick={() => navigate("/chat", { state: { rail: "messages" } })}
             sx={{
               color: "#4b5563",
@@ -184,19 +185,19 @@ export function Header({ userData, onSearchMessage, onOpenProfileDrawer }: Heade
         {(!isMobile || !isSearchExpanded) && (
           <>
             <Tooltip title="Profile">
-              <IconButton sx={actionButtonSx} onClick={onOpenProfileDrawer}>
+              <IconButton aria-label="Profile" sx={actionButtonSx} onClick={onOpenProfileDrawer}>
                 <PersonOutlineOutlinedIcon />
               </IconButton>
             </Tooltip>
 
             <Tooltip title="Video call">
-              <IconButton disabled={isMeBlocked || isBlocked} sx={actionButtonSx} onClick={() => dispatch(openCallModal({ type: "video" }))}>
+              <IconButton aria-label="Video call" disabled={isMeBlocked || isBlocked} sx={actionButtonSx} onClick={() => dispatch(openCallModal({ type: "video" }))}>
                 <VideocamOutlinedIcon />
               </IconButton>
             </Tooltip>
 
             <Tooltip title="Voice call">
-              <IconButton disabled={isMeBlocked || isBlocked} sx={actionButtonSx} onClick={() => dispatch(openCallModal({ type: "voice" }))}>
+              <IconButton aria-label="Voice call" disabled={isMeBlocked || isBlocked} sx={actionButtonSx} onClick={() => dispatch(openCallModal({ type: "voice" }))}>
                 <CallOutlinedIcon />
               </IconButton>
             </Tooltip>
@@ -226,6 +227,7 @@ export function Header({ userData, onSearchMessage, onOpenProfileDrawer }: Heade
         >
           <IconButton
             size="small"
+            aria-label="Search messages"
             onClick={() => setIsSearchExpanded(true)}
             disabled={isSearchExpanded}
             sx={{
@@ -271,6 +273,7 @@ export function Header({ userData, onSearchMessage, onOpenProfileDrawer }: Heade
           {isSearchExpanded && (
             <IconButton
               size="small"
+              aria-label="Close search"
               onClick={(e) => {
                 e.stopPropagation();
                 setSearchQuery("");
