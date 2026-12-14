@@ -9,10 +9,6 @@ import {
   updateStatusUser,
 } from "../../../../redux/client/chat.redux";
 import {
-  ConversationsPresence,
-  updateStatusUsers,
-} from "../../../../redux/client/conversation.redux";
-import {
   bindOnlineUsers,
   bindUserPresenceChanged,
   unbindOnlineUsers,
@@ -20,16 +16,13 @@ import {
   type OnlineUserSocket,
 } from "../../../../socket/client/authSocket.socket";
 import type { ProfileData } from "../../../../types/data.type";
-import type { ConversationUserInfo } from "../../../../types/chat.type";
 
 type UsePresenceSocketListenerProps = {
   currentUser: ProfileData;
-  userData: ConversationUserInfo;
 };
 
 export default function usePresenceSocketListener({
   currentUser,
-  userData,
 }: UsePresenceSocketListenerProps) {
   const dispatch = useDispatch<AppDispatch>();
 
@@ -38,18 +31,6 @@ export default function usePresenceSocketListener({
 
     const handleOnlineUsers = (users: OnlineUserSocket[]) => {
       dispatch(setOnlineUsers(users));
-      dispatch(ConversationsPresence(users));
-
-      if (!userData?.userId) return;
-
-      const isUserOnline = users.some((u) => u.userId === userData.userId);
-
-      dispatch(
-        updateStatusUser({
-          userId: userData.userId,
-          isOnline: isUserOnline,
-        }),
-      );
     };
 
     const handlePresenceChanged = (payload: {
@@ -59,30 +40,20 @@ export default function usePresenceSocketListener({
       name: string;
       avatar: string;
     }) => {
-      // Update header chat
-      dispatch(
-        updateStatusUser({
-          userId: payload.userId,
-          isOnline: payload.isOnline,
-          lastSeenAt: payload.lastSeenAt,
-        }),
-      );
-
-      // recent chat
-      dispatch(
-        updateStatusUsers({
-          userId: payload.userId,
-          isOnline: payload.isOnline,
-        }),
-      );
-
-      // online now
       dispatch(
         updateUserPresence({
           userId: payload.userId,
           name: payload.name,
           avatar: payload.avatar,
           isOnline: payload.isOnline,
+        }),
+      );
+
+      dispatch(
+        updateStatusUser({
+          userId: payload.userId,
+          isOnline: payload.isOnline,
+          lastSeenAt: payload.lastSeenAt,
         }),
       );
     };
@@ -94,5 +65,5 @@ export default function usePresenceSocketListener({
       unbindOnlineUsers(handleOnlineUsers);
       unbindUserPresenceChanged(handlePresenceChanged);
     };
-  }, [dispatch, currentUser, userData?.userId]);
+  }, [dispatch, currentUser]);
 }

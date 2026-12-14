@@ -1,9 +1,53 @@
+const canvasToCompressedFile = (
+  canvas: HTMLCanvasElement,
+  originalName: string,
+  quality: number
+): Promise<File | null> => {
+  return new Promise((resolve) => {
+    canvas.toBlob(
+      (webpBlob) => {
+        if (webpBlob && webpBlob.type === "image/webp") {
+          const newFileName = originalName.replace(/\.[^/.]+$/, "") + ".webp";
+          return resolve(
+            new File([webpBlob], newFileName, {
+              type: "image/webp",
+              lastModified: Date.now(),
+            })
+          );
+        }
+
+        // Fallback về JPEG nếu trình duyệt không hỗ trợ WebP
+        canvas.toBlob(
+          (jpegBlob) => {
+            if (!jpegBlob) return resolve(null);
+            const newFileName = originalName.replace(/\.[^/.]+$/, "") + ".jpg";
+            resolve(
+              new File([jpegBlob], newFileName, {
+                type: "image/jpeg",
+                lastModified: Date.now(),
+              })
+            );
+          },
+          "image/jpeg",
+          quality
+        );
+      },
+      "image/webp",
+      quality
+    );
+  });
+};
+
 export const compressImageHelper = async (
   file: File,
   maxWidth = 1920,
   quality = 0.8
 ): Promise<File> => {
-  if (!file.type.startsWith("image/") || file.type === "image/gif") {
+  if (
+    !file.type.startsWith("image/") ||
+    file.type === "image/gif" ||
+    file.type === "image/svg+xml"
+  ) {
     return file;
   }
 
@@ -26,23 +70,8 @@ export const compressImageHelper = async (
 
     ctx.drawImage(bitmap, 0, 0, width, height);
 
-    return new Promise((resolve) => {
-      canvas.toBlob( // Gọi đến trình duyệt để nén các pixel trên canvas ra định dạng JPEG
-        (blob) => {
-          if (!blob) return resolve(file);
-
-          const newFileName = file.name.replace(/\.[^/.]+$/, "") + ".jpg";
-          resolve(
-            new File([blob], newFileName, {
-              type: "image/jpeg",
-              lastModified: Date.now(),
-            })
-          );
-        },
-        "image/jpeg",
-        quality
-      );
-    });
+    const compressed = await canvasToCompressedFile(canvas, file.name, quality);
+    return compressed ?? file;
   } catch (error) {
     console.error("Image compression error:", error);
     return file;

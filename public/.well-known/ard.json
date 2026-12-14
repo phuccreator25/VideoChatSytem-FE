@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "name": "VideoChat",
+  "description": "Real-time messaging, voice & video calling, and smart conversation workspace.",
+  "url": "https://visionnary.site",
+  "resources": [
+    {
+      "name": "Sign In",
+      "description": "User authentication page",
+      "url": "https://visionnary.site/login"
+    },
+    {
+      "name": "Create Account",
+      "description": "User registration page",
+      "url": "https://visionnary.site/register"
+    },
+    {
+      "name": "Chat Workspace",
+      "description": "Authenticated real-time chat and WebRTC calling application",
+      "url": "https://visionnary.site/chat"
+    }
+  ]
+}

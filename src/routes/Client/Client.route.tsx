@@ -1,12 +1,13 @@
 import { lazy } from "react";
 import { Navigate, Outlet, Route, Routes } from "react-router-dom";
-import AuthLayout from "../../layouts/client/Auth.layout";
-import ChatLayout from "../../layouts/client/Chat.layout";
-import ChatPage from "../../pages/client/Chat/Chat.page";
-import InvitationPages from "../../pages/client/Invitation/Invitaiton.page";
-import ReportPage from "../../pages/client/Report/report.page";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../redux/store";
+
+const AuthLayout = lazy(() => import("../../layouts/client/Auth.layout"));
+const ChatLayout = lazy(() => import("../../layouts/client/Chat.layout"));
+const ChatPage = lazy(() => import("../../pages/client/Chat/Chat.page"));
+const InvitationPages = lazy(() => import("../../pages/client/Invitation/Invitaiton.page"));
+const ReportPage = lazy(() => import("../../pages/client/Report/report.page"));
 
 const LoginPage = lazy(() => import("../../pages/client/Auth/Login.page"));
 const RegisterPage = lazy(() => import("../../pages/client/Auth/Register.page"));

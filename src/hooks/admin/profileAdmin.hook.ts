@@ -12,6 +12,7 @@ export function useProfileAdmin() {
     const [isLoading, setIsLoading] = useState(!profileAdmin);
     const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
     const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+    const [cropModalSrc, setCropModalSrc] = useState<string | null>(null);
     const dispatch = useDispatch<AppDispatch>();
 
     const onUpdateProfile = async (payload: typeUpdateAdmin) => {
@@ -30,10 +31,7 @@ export function useProfileAdmin() {
         }
     };
 
-    const onUpdateAvatar = async (file: File) => {
-        const validation = validateAvatarFile(file, true);
-        if (!validation.isValid) return;
-
+    const uploadProcessedAvatar = async (file: File) => {
         const previewUrl = URL.createObjectURL(file);
         setAvatarPreview(previewUrl);
         setIsUploadingAvatar(true);
@@ -53,6 +51,31 @@ export function useProfileAdmin() {
         }
     };
 
+    const onCloseCropModal = () => {
+        if (cropModalSrc) {
+            URL.revokeObjectURL(cropModalSrc);
+        }
+        setCropModalSrc(null);
+    };
+
+    const onConfirmCroppedAvatar = async (croppedFile: File) => {
+        onCloseCropModal();
+        await uploadProcessedAvatar(croppedFile);
+    };
+
+    const onUpdateAvatar = async (file: File) => {
+        const validation = validateAvatarFile(file, true);
+        if (!validation.isValid) return;
+
+        if (file.type === "image/gif" || file.type === "image/svg+xml") {
+            await uploadProcessedAvatar(file);
+            return;
+        }
+
+        const objectUrl = URL.createObjectURL(file);
+        setCropModalSrc(objectUrl);
+    };
+
     useEffect(() => {
         dispatch(onGetProfileAdmin()).finally(() => {
             setIsLoading(false);
@@ -63,12 +86,15 @@ export function useProfileAdmin() {
         ui: {
             isLoading,
             isUploadingAvatar,
-            avatarPreview
+            avatarPreview,
+            cropModalSrc,
         },
         data: { profileAdmin },
         handler: {
             onUpdateProfile,
             onUpdateAvatar,
+            onCloseCropModal,
+            onConfirmCroppedAvatar,
         }
     };
 }

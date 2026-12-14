@@ -41,6 +41,12 @@ export function Header({ userData, onSearchMessage, onOpenProfileDrawer }: Heade
 
   const isBlocked = useSelector((state: RootState) => Boolean(userData?.userId && state.block.blockStatusMap[userData?.userId]?.isBlockedByMe === true))
   const isMeBlocked = useSelector((state: RootState) => Boolean(userData?.userId && state.block.blockStatusMap[userData?.userId]?.isBlockedMe === true))
+  const isOnline = useSelector((state: RootState) =>
+    Boolean(
+      userData?.userId &&
+        state.contact.onlineUsers.some((u) => String(u.userId) === String(userData.userId)),
+    ),
+  );
 
   const actionButtonSx = {
     width: { xs: 34, sm: 42 },
@@ -99,14 +105,14 @@ export function Header({ userData, onSearchMessage, onOpenProfileDrawer }: Heade
         <Badge
           overlap="circular"
           anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-          invisible={!userData?.isOnline}
+          invisible={!isOnline}
           badgeContent={
             <Box
               sx={{
                 width: { xs: 10, sm: 12 },
                 height: { xs: 10, sm: 12 },
                 borderRadius: "50%",
-                bgcolor: userData?.isOnline ? "#22c55e" : "#94a3b8",
+                bgcolor: isOnline ? "#22c55e" : "#94a3b8",
                 border: "2px solid #ffffff",
                 boxShadow: "0 0 0 1px rgba(34, 197, 94, 0.2)",
               }}
@@ -146,7 +152,7 @@ export function Header({ userData, onSearchMessage, onOpenProfileDrawer }: Heade
                 width: 6,
                 height: 6,
                 borderRadius: "50%",
-                bgcolor: userData?.isOnline ? "#22c55e" : "#94a3b8",
+                bgcolor: isOnline ? "#22c55e" : "#94a3b8",
                 flexShrink: 0,
               }}
             />
@@ -154,14 +160,14 @@ export function Header({ userData, onSearchMessage, onOpenProfileDrawer }: Heade
               sx={{
                 fontSize: { xs: 11, sm: 13 },
                 fontWeight: 600,
-                color: userData?.isOnline ? "#16a34a" : "#6b7280",
+                color: isOnline ? "#16a34a" : "#6b7280",
                 lineHeight: 1.2,
                 overflow: "hidden",
                 textOverflow: "ellipsis",
                 whiteSpace: "nowrap",
               }}
             >
-              {userData?.isOnline
+              {isOnline
                 ? "Active now"
                 : getLastSeenText(userData?.lastSeenAt)}
             </Typography>

@@ -55,13 +55,19 @@ export const putBinaryToS3 = async (
     mimeType: string,
     signal?: AbortSignal | undefined
 ) => {
+    const headers: Record<string, string> = {
+        "Content-Type": mimeType,
+    };
+
+    if (presignedUrl.toLowerCase().includes("cache-control")) {
+        headers["Cache-Control"] = "public, max-age=31536000, immutable";
+    }
+
     return await axios.put(presignedUrl, file, {
-        headers: {
-            "Content-Type": mimeType,
-        },
-        transformRequest: [(data, headers) => {
-            delete headers.common?.["Authorization"];
-            delete headers["Authorization"];
+        headers,
+        transformRequest: [(data, reqHeaders) => {
+            delete reqHeaders.common?.["Authorization"];
+            delete reqHeaders["Authorization"];
             return data;
         }],
         signal,

@@ -5,6 +5,7 @@ import AdminIdentityForm from "../../components/admin/Profiles/AdminIdentityForm
 import AdminPasswordForm from "../../components/admin/Profiles/AdminPasswordForm";
 import { AdminProfileSkeleton } from "../../components/admin/Profiles/AdminProfileSkeleton";
 import { useProfileAdmin } from "../../hooks/admin/profileAdmin.hook";
+import { AvatarCropDialog } from "../../components/common/AvatarCropDialog";
 
 export const ProfileAdminPage = () => {
 
@@ -77,6 +78,14 @@ export const ProfileAdminPage = () => {
         {/* Right Card: Security & Change Password */}
         <AdminPasswordForm onSave = {handler.onUpdateProfile}/>
       </Box>
+
+      <AvatarCropDialog
+        open={Boolean(ui.cropModalSrc)}
+        imageSrc={ui.cropModalSrc}
+        onClose={handler.onCloseCropModal}
+        onConfirm={handler.onConfirmCroppedAvatar}
+        isSubmitting={ui.isUploadingAvatar}
+      />
     </Box>
   );
 };

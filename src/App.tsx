@@ -1,14 +1,15 @@
-import { useEffect, Suspense } from 'react';
+import { useEffect, Suspense, lazy } from 'react';
 import { Provider } from 'react-redux';
 import './App.css';
 import { persistor, store } from './redux/store.ts';
 import { PersistGate } from 'redux-persist/integration/react';
 import { initTabNotification } from './helpers/client/tabNotification.ts';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import ClientRoute from './routes/Client/Client.route.tsx';
-import AdminRoute from './routes/Admin/Admin.route.tsx';
 import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
+
+const ClientRoute = lazy(() => import('./routes/Client/Client.route.tsx'));
+const AdminRoute = lazy(() => import('./routes/Admin/Admin.route.tsx'));
 
 const PageLoadingFallback = () => (
   <Box

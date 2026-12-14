@@ -114,6 +114,7 @@ export function ConversationItem({ item, onRequestDelete }: ConversationItemProp
                     {item.avatar ? (
                         <Avatar
                             src={item.avatar}
+                            alt={item.name || "User avatar"}
                             sx={{
                                 width: 42,
                                 height: 42,

@@ -51,13 +51,20 @@ const contactSlice = createSlice({
     updateUserPresence: (state, action) => {
       const { userId, name, avatar, isOnline } = action.payload;
       if (isOnline) {
-        const exists = state.onlineUsers.some((u) => u.userId === userId);
-        if (!exists && name && avatar) {
-          state.onlineUsers.push({ userId, name, avatar, isOnline });
+        const exists = state.onlineUsers.some(
+          (u) => String(u.userId) === String(userId),
+        );
+        if (!exists && name) {
+          state.onlineUsers.push({
+            userId,
+            name,
+            avatar: avatar || "",
+            isOnline: true,
+          });
         }
       } else {
         state.onlineUsers = state.onlineUsers.filter(
-          (u) => u.userId !== userId,
+          (u) => String(u.userId) !== String(userId),
         );
       }
     },

@@ -1,21 +1,46 @@
 import { Box, CssBaseline, ThemeProvider, createTheme, useMediaQuery } from '@mui/material';
 import LeftRail from '../../components/client/LeftRail';
 import type { RailKey } from '../../types/layout/layout.navigation.type';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from 'react';
 import useChatLayout from '../../hooks/client/ChatLayout/chatlayout.hook';
-import { RingingCallView } from '../../components/client/VideoCall/ringingCall.chat';
-import { VideoCallModal } from '../../components/client/VideoCall/dialogVideoCall.chat';
 import { Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
-import Chatbot from '../../components/client/ChatBot/Chatbot';
 import ConversationList from '../../components/client/SidePanelLayouts/ConversationList/ConversationList';
-import { Setting } from '../../components/client/SidePanelLayouts/Setting/Setting';
-import { GroupsView } from '../../components/client/SidePanelLayouts/Group/Groups';
-import { ContactsView } from '../../components/client/SidePanelLayouts/Contact/Contact';
-import { MyProfile } from '../../components/client/SidePanelLayouts/Profile/Profile';
 import { useDispatch } from 'react-redux';
 import type { AppDispatch } from '../../redux/store';
 import { connectSocket } from '../../socket/socket';
 import { onGetConversations } from '../../redux/client/conversation.redux';
+
+const RingingCallView = lazy(() =>
+  import('../../components/client/VideoCall/ringingCall.chat').then((m) => ({
+    default: m.RingingCallView,
+  }))
+);
+const VideoCallModal = lazy(() =>
+  import('../../components/client/VideoCall/dialogVideoCall.chat').then((m) => ({
+    default: m.VideoCallModal,
+  }))
+);
+const Chatbot = lazy(() => import('../../components/client/ChatBot/Chatbot'));
+const Setting = lazy(() =>
+  import('../../components/client/SidePanelLayouts/Setting/Setting').then((m) => ({
+    default: m.Setting,
+  }))
+);
+const GroupsView = lazy(() =>
+  import('../../components/client/SidePanelLayouts/Group/Groups').then((m) => ({
+    default: m.GroupsView,
+  }))
+);
+const ContactsView = lazy(() =>
+  import('../../components/client/SidePanelLayouts/Contact/Contact').then((m) => ({
+    default: m.ContactsView,
+  }))
+);
+const MyProfile = lazy(() =>
+  import('../../components/client/SidePanelLayouts/Profile/Profile').then((m) => ({
+    default: m.MyProfile,
+  }))
+);
 
 const theme = createTheme({});
 type ChatLayoutProps = {
@@ -178,13 +203,16 @@ export default function ChatLayout({
                 minHeight: 0,
               }}
             >
-              {middlePanel ?? renderMiddlePanel()}
+              {middlePanel ?? (
+                <Suspense fallback={null}>{renderMiddlePanel()}</Suspense>
+              )}
             </Box>
           )}
 
           {/* Content Panel Container */}
           {(!isMobile || isChatActive) && (
             <Box
+              component="main"
               sx={{
                 flex: 1,
                 minWidth: 0,
@@ -198,24 +226,34 @@ export default function ChatLayout({
         </Box>
       </Box>
 
-      <RingingCallView
-        isOpen={ui.incomingCall.isOpen}
-        userData={ui.incomingCall.userData}
-        onDecline={() => handler.declineCall()}
-        onAccept={() => handler.acceptCall()}
-        callType={ui.incomingCall.type ?? 'voice'}
-      />
-
-      {ui.isCallModalOpen.isOpen && (
-        <VideoCallModal
-          isOpen={ui.isCallModalOpen.isOpen}
-          type={ui.isCallModalOpen.type}
-          handleClose={handler.closeCallModal}
-          userData={ui.isCallModalOpen.targetUser || ui.incomingCall.userData || ui.userData}
-        />
+      {ui.incomingCall.isOpen && (
+        <Suspense fallback={null}>
+          <RingingCallView
+            isOpen={ui.incomingCall.isOpen}
+            userData={ui.incomingCall.userData}
+            onDecline={() => handler.declineCall()}
+            onAccept={() => handler.acceptCall()}
+            callType={ui.incomingCall.type ?? 'voice'}
+          />
+        </Suspense>
       )}
 
-      {(!isMobile || !isChatActive) && <Chatbot />}
+      {ui.isCallModalOpen.isOpen && (
+        <Suspense fallback={null}>
+          <VideoCallModal
+            isOpen={ui.isCallModalOpen.isOpen}
+            type={ui.isCallModalOpen.type}
+            handleClose={handler.closeCallModal}
+            userData={ui.isCallModalOpen.targetUser || ui.incomingCall.userData || ui.userData}
+          />
+        </Suspense>
+      )}
+
+      {(!isMobile || !isChatActive) && (
+        <Suspense fallback={null}>
+          <Chatbot />
+        </Suspense>
+      )}
     </ThemeProvider>
   );
 }

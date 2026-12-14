@@ -22,12 +22,13 @@ import { AttachedFilesSection } from "./AttachedFile/AttachedSection.profile";
 import { AccountWarningSection } from "./AccountWarning/AccountWarningSection";
 import { useProfile } from "../../../../hooks/client/Profile/profile.hook";
 import OpenAvatar from "./OpenAvatar/OpenAvatar.profile";
+import { AvatarCropDialog } from "../../../common/AvatarCropDialog";
 
 export function MyProfile() {
     const { ui, data, handlers } = useProfile();
-    const { activeTab, loadingAttachedFiles, openAvatarReview, currentPage, totalPage, isUploadingAvatar, uploadSuccess, avatarPreview } = ui;
+    const { activeTab, loadingAttachedFiles, openAvatarReview, currentPage, totalPage, isUploadingAvatar, uploadSuccess, avatarPreview, cropModalSrc } = ui;
     const { initialProfile } = data;
-    const { handleAvatarChange, setOpenAvatarReview, setActiveTab, messageFile, showAlert, attachedFiles, handleUpdateUser, onGetAllAttachedFiles, setCurrentPage } = handlers;
+    const { handleAvatarChange, handleCloseCropModal, handleConfirmCroppedAvatar, setOpenAvatarReview, setActiveTab, messageFile, showAlert, attachedFiles, handleUpdateUser, onGetAllAttachedFiles, setCurrentPage } = handlers;
 
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
@@ -426,6 +427,14 @@ export function MyProfile() {
                     </Box>
                 </Paper>
             </Box>
+
+            <AvatarCropDialog
+                open={Boolean(cropModalSrc)}
+                imageSrc={cropModalSrc}
+                onClose={handleCloseCropModal}
+                onConfirm={handleConfirmCroppedAvatar}
+                isSubmitting={isUploadingAvatar}
+            />
         </>
     );
 }

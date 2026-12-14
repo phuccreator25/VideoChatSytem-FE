@@ -23,8 +23,8 @@ import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 import WallpaperRoundedIcon from "@mui/icons-material/WallpaperRounded";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 
-import { useDispatch } from "react-redux";
-import type { AppDispatch } from "../../../../../redux/store";
+import { useDispatch, useSelector } from "react-redux";
+import type { AppDispatch, RootState } from "../../../../../redux/store";
 import { openCallModal } from "../../../../../redux/client/call.redux";
 import { onHandleBlockUser, onHandleUnBlockUser } from "../../../../../redux/client/block.redux";
 import { getLastSeenText } from "../../../../../helpers/client/formatLastSeenAt.helper";
@@ -120,6 +120,12 @@ export function ProfileHeader({
   onOpenBackgroundPicker,
 }: ProfileHeaderProps) {
   const dispatch = useDispatch<AppDispatch>();
+  const isOnline = useSelector((state: RootState) =>
+    Boolean(
+      userData?.userId &&
+        state.contact.onlineUsers.some((u) => String(u.userId) === String(userData.userId)),
+    ),
+  );
 
   return (
     <>
@@ -293,22 +299,22 @@ export function ProfileHeader({
                 width: 7,
                 height: 7,
                 borderRadius: "50%",
-                bgcolor: userData?.isOnline ? "#22c55e" : "#94a3b8",
-                boxShadow: userData?.isOnline ? "0 0 10px #22c55e" : "none",
+                bgcolor: isOnline ? "#22c55e" : "#94a3b8",
+                boxShadow: isOnline ? "0 0 10px #22c55e" : "none",
                 flexShrink: 0,
               }}
             />
             <Typography
               variant="caption"
               sx={{
-                color: userData?.isOnline ? "#16a34a" : "#64748b",
+                color: isOnline ? "#16a34a" : "#64748b",
                 fontWeight: 700,
                 fontSize: "11px",
                 display: "inline-block",
                 lineHeight: 1.4,
               }}
             >
-              {userData?.isOnline ? "Active now" : getLastSeenText(userData?.lastSeenAt)}
+              {isOnline ? "Active now" : getLastSeenText(userData?.lastSeenAt)}
             </Typography>
           </Stack>
         </Box>

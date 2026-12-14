@@ -31,6 +31,7 @@ export const useProfile = () => {
   const [isUploadingAvatar, setIsUploadingAvatar] = useState<boolean>(false);
   const [uploadSuccess, setUploadSuccess] = useState<boolean>(false);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const [cropModalSrc, setCropModalSrc] = useState<string | null>(null);
 
   useEffect(() => {
     dispatch(onGetProfile()).unwrap();
@@ -62,19 +63,8 @@ export const useProfile = () => {
     }
   };
 
-  const handleAvatarChange = async (event: ChangeEvent<HTMLInputElement>) => {
+  const uploadProcessedAvatar = async (file: File) => {
     try {
-      setShowAlert(false);
-      const file = event.target.files?.[0];
-      if (!file) return;
-
-      const avatarValidation = validateAvatarFile(file);
-      if (!avatarValidation.isValid) {
-        setShowAlert(true);
-        setMessageFile(avatarValidation.errorMessage || "Invalid avatar image");
-        return;
-      }
-
       const previewUrl = URL.createObjectURL(file);
       setAvatarPreview(previewUrl);
       setIsUploadingAvatar(true);
@@ -104,13 +94,50 @@ export const useProfile = () => {
         setIsUploadingAvatar(false);
         setAvatarPreview(null);
       }
-
     } catch (error: any) {
       setIsUploadingAvatar(false);
       setUploadSuccess(false);
       setAvatarPreview(null);
       setShowAlert(true);
       setMessageFile(error?.message || 'Failed to upload avatar');
+    }
+  };
+
+  const handleCloseCropModal = () => {
+    if (cropModalSrc) {
+      URL.revokeObjectURL(cropModalSrc);
+    }
+    setCropModalSrc(null);
+  };
+
+  const handleConfirmCroppedAvatar = async (croppedFile: File) => {
+    handleCloseCropModal();
+    await uploadProcessedAvatar(croppedFile);
+  };
+
+  const handleAvatarChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    try {
+      setShowAlert(false);
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const avatarValidation = validateAvatarFile(file);
+      if (!avatarValidation.isValid) {
+        setShowAlert(true);
+        setMessageFile(avatarValidation.errorMessage || "Invalid avatar image");
+        return;
+      }
+
+      if (file.type === "image/gif" || file.type === "image/svg+xml") {
+        await uploadProcessedAvatar(file);
+        return;
+      }
+
+      const objectUrl = URL.createObjectURL(file);
+      setCropModalSrc(objectUrl);
+    } catch (error: any) {
+      setShowAlert(true);
+      setMessageFile(error?.message || 'Failed to load avatar');
     } finally {
       if (event.target) {
         event.target.value = "";
@@ -147,12 +174,15 @@ export const useProfile = () => {
       isUploadingAvatar,
       uploadSuccess,
       avatarPreview,
+      cropModalSrc,
     },
     data: {
       initialProfile,
     },
     handlers: {
       handleAvatarChange,
+      handleCloseCropModal,
+      handleConfirmCroppedAvatar,
       setOpenAvatarReview,
       setActiveTab,
       messageFile,

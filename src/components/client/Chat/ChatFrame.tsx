@@ -1,3 +1,4 @@
+import { Suspense, lazy } from "react";
 import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
 import Paper from "@mui/material/Paper";
@@ -22,14 +23,31 @@ import { useParams } from "react-router-dom";
 import type { RootState } from "../../../redux/store";
 import { TypingIndicator } from "./TypingIndicator/TypingIndicator.chat";
 import { PinnedMessageStrip } from "./PinnedMessageStrip/pinnedMessageStrip.chat";
-import { SearchDrawer } from "./SearchDrawer/SearchDrawer.chat";
-import { ProfileDrawer } from "./ProfileDrawer/ProfileDrawer.chat";
 import { MessageItemSkeleton } from "../Sketon/SkeletonLoading.chat";
 import { SelectionActionBar } from "./Messages/SelectionActionBar.chat";
-import { PopoverShare } from "./Messages/PopoverShare.chat";
 import { MessageSelectionContext } from "../../../hooks/client/Chat/sub-hooks/useMessageSelection";
-import { ChatBackgroundPicker } from "./BackgroundPicker/ChatBackgroundPicker.chat";
 import { getBackgroundPreviewStyle } from "../../../data/backgroundPreview.helper";
+
+const SearchDrawer = lazy(() =>
+  import("./SearchDrawer/SearchDrawer.chat").then((m) => ({
+    default: m.SearchDrawer,
+  }))
+);
+const ProfileDrawer = lazy(() =>
+  import("./ProfileDrawer/ProfileDrawer.chat").then((m) => ({
+    default: m.ProfileDrawer,
+  }))
+);
+const PopoverShare = lazy(() =>
+  import("./Messages/PopoverShare.chat").then((m) => ({
+    default: m.PopoverShare,
+  }))
+);
+const ChatBackgroundPicker = lazy(() =>
+  import("./BackgroundPicker/ChatBackgroundPicker.chat").then((m) => ({
+    default: m.ChatBackgroundPicker,
+  }))
+);
 
 export default function ChatFrame() {
   const {
@@ -315,7 +333,8 @@ export default function ChatFrame() {
           </Box>
 
           {ui.background.isBgPickerOpen && (
-            <ChatBackgroundPicker
+            <Suspense fallback={null}>
+              <ChatBackgroundPicker
               presets={data.background.presets}
               systemImages={data.background.systemImages}
               uploadedBackgrounds={data.background.uploadedBackgrounds}
@@ -329,6 +348,7 @@ export default function ChatFrame() {
               onApply={handler.background.applyBackground}
               onCancel={handler.background.cancelBackgroundPicker}
             />
+            </Suspense>
           )}
 
           {ui.selection.isSelectionMode && (
@@ -484,32 +504,44 @@ export default function ChatFrame() {
           )}
         </Box>
 
-        <SearchDrawer
-          isOpen={ui.isSearchDrawerOpen}
-          onClose={handler.closeSearchDrawer}
-          results={data.messagesSearch}
-          keyword={data.searchKeyword}
-          currentIndex={data.currentSearchIndex}
-          onNavigate={handler.navigateToSearchResult}
-          otherUser={data.userData}
-          currentUserId={data.currentUserId}
-        />
+        {ui.isSearchDrawerOpen && (
+          <Suspense fallback={null}>
+            <SearchDrawer
+              isOpen={ui.isSearchDrawerOpen}
+              onClose={handler.closeSearchDrawer}
+              results={data.messagesSearch}
+              keyword={data.searchKeyword}
+              currentIndex={data.currentSearchIndex}
+              onNavigate={handler.navigateToSearchResult}
+              otherUser={data.userData}
+              currentUserId={data.currentUserId}
+            />
+          </Suspense>
+        )}
 
-        <ProfileDrawer
-          isOpen={ui.isProfileDrawerOpen}
-          onClose={handler.closeProfileDrawer}
-          userData={data.userData}
-          onOpenBackgroundPicker={handler.background.openBackgroundPicker}
-        />
+        {ui.isProfileDrawerOpen && (
+          <Suspense fallback={null}>
+            <ProfileDrawer
+              isOpen={ui.isProfileDrawerOpen}
+              onClose={handler.closeProfileDrawer}
+              userData={data.userData}
+              onOpenBackgroundPicker={handler.background.openBackgroundPicker}
+            />
+          </Suspense>
+        )}
 
-        <PopoverShare
-          open={ui.selection.isShareModalOpen}
-          onClose={() => handler.selection.setIsShareModalOpen(false)}
-          message={ui.selection.selectedMessages[0] ?? null}
-          messages={ui.selection.selectedMessages}
-          onShare={handler.onHandleShare}
-          onShareMultiple={handler.selection.handleShareSelected}
-        />
+        {ui.selection.isShareModalOpen && (
+          <Suspense fallback={null}>
+            <PopoverShare
+              open={ui.selection.isShareModalOpen}
+              onClose={() => handler.selection.setIsShareModalOpen(false)}
+              message={ui.selection.selectedMessages[0] ?? null}
+              messages={ui.selection.selectedMessages}
+              onShare={handler.onHandleShare}
+              onShareMultiple={handler.selection.handleShareSelected}
+            />
+          </Suspense>
+        )}
       </Box>
 
       {ui.isDraggingOver && (

@@ -58,7 +58,12 @@ export const VideoCallModal = memo(({
         };
     }, [isOpen]);
 
-    const isTargetOnline = Boolean(userData?.isOnline);
+    const isTargetOnline = useSelector((state: RootState) =>
+        Boolean(
+            userData?.userId &&
+                state.contact.onlineUsers.some((u) => String(u.userId) === String(userData.userId)),
+        ),
+    );
     const isRingingState = ui.isRinging || isTargetOnline;
 
     useCallAudioTones({

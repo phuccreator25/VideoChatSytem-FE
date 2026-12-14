@@ -66,7 +66,6 @@ export default function useChatLayout(activeRail: RailKey) {
 
   usePresenceSocketListener({
     currentUser: currentUser!,
-    userData: callState.userData!,
   });
 
   useContactSocketListener({

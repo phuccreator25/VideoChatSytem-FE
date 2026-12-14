@@ -1,0 +1,13 @@
+# VideoChat (Visionnary)
+
+> Real-time messaging, voice & video calling, and smart conversation workspace.
+
+## Public Pages
+
+- [Sign In](https://visionnary.site/login): Authenticate to access conversations, contacts, and calls.
+- [Create Account](https://visionnary.site/register): Register a new VideoChat user account.
+- [Reset Password](https://visionnary.site/forgot-password): Recover access to an existing account.
+
+## Application
+
+- [Chat Workspace](https://visionnary.site/chat): Real-time messaging, media sharing, and WebRTC voice/video calls (requires authentication).

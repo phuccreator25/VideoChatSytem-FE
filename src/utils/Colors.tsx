@@ -7,7 +7,7 @@ export const COLORS = {
   title: '#090909',
   text: '#25324a',
   textSoft: '#0e0a0a',
-  textMuted: '#8c93a8',
+  textMuted: '#5b6478',
   textMain: '#1f2937',
 
   primary: '#6f63f6',

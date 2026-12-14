@@ -31,13 +31,15 @@ export default function ConversationList() {
   const navigate = useNavigate()
 
   const { handleOpenConversation } = useOpenConversation();
+  const onlineUsers = useSelector((state: RootState) => state.contact.onlineUsers);
+  const onlineUserIds = new Set(onlineUsers.map((u) => String(u.userId)));
+
   const conversations = Array.isArray(data.conversations) ? data.conversations : [];
   const conversationsWithActive = conversations.map((item: Conversation) => ({
     ...item,
+    isOnline: onlineUserIds.has(String(item.userId)),
     active: String(item.id) === String(conversationId),
   }));
-
-  const onlineUsers = useSelector((state: RootState) => state.contact.onlineUsers);
 
   const deleteTargetUserData: ConversationUserInfo | null = ui.deleteTarget
     ? {
@@ -185,7 +187,7 @@ export default function ConversationList() {
               <Typography
                 sx={{
                   fontSize: 12,
-                  color: "#94A3B8",
+                  color: COLORS.textMuted,
                   fontStyle: "italic",
                   px: 1,
                   py: 0.5,
