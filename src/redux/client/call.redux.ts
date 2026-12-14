@@ -18,6 +18,7 @@ const initialState: initialType = {
     type: "video", // Giá trị mặc định thực tế (ví dụ: "video" hoặc "voice")
     targetUser: null,
   },
+  isAccepted: false,
   iceCandidates: [],
 };
 
@@ -67,20 +68,26 @@ const callSlice = createSlice({
       state.isCallModalOpen.isOpen = true;
       state.isCallModalOpen.type = action.payload.type;
       state.isCallModalOpen.targetUser = action.payload.targetUser || null;
+      state.isAccepted = false;
     },
     closeCallModal: (state) => {
       state.isCallModalOpen.isOpen = false;
       state.isCallModalOpen.type = "video";
+      state.isAccepted = false;
       state.iceCandidates = [];
     },
     setCallId: (state, action) => {
       state.callId = action.payload;
       state.isCallModalOpen.isOpen = true;
     },
+    setCallAccepted: (state, action) => {
+      state.isAccepted = Boolean(action.payload);
+    },
     clearCallId: (state) => {
       state.callId = null;
       state.isCallModalOpen.isOpen = false;
       state.isCallModalOpen.type = "video";
+      state.isAccepted = false;
       state.iceCandidates = [];
     },
   },
@@ -93,12 +100,14 @@ const callSlice = createSlice({
       state.incomingCall.isOpen = false;
       state.isCallModalOpen.isOpen = true;
       state.isCallModalOpen.type = state.incomingCall.type || "video";
+      state.isAccepted = true;
     });
 
     builder.addCase(onAcceptCallAction.rejected, (state) => {
       state.incomingCall.isOpen = false;
       state.isCallModalOpen.isOpen = false;
       state.callId = null;
+      state.isAccepted = false;
       state.iceCandidates = [];
     });
 
@@ -106,6 +115,7 @@ const callSlice = createSlice({
       state.callId = null;
       state.isCallModalOpen.isOpen = false;
       state.isCallModalOpen.type = "video";
+      state.isAccepted = false;
       state.incomingCall.isOpen = false;
       state.incomingCall.userData = null;
       state.incomingCall.type = null;
@@ -124,6 +134,7 @@ export const {
   openCallModal,
   closeCallModal,
   setCallId,
+  setCallAccepted,
   clearCallId,
 } = callSlice.actions;
 

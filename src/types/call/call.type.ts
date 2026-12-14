@@ -53,6 +53,7 @@ export type initialType = {
     type: CallType; // Khai báo union type chuẩn ở đây
     targetUser: Contact | ConversationUserInfo | null;
   };
+  isAccepted: boolean;
   iceCandidates: RTCIceCandidate[];
 };
 

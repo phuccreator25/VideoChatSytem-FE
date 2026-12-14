@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import type { MessageType } from "../../../types/chat/chat.model.type";
@@ -38,7 +38,15 @@ export function useChatFrame() {
 
   const [messages, setMessages] = useState<MessageType[]>([]);
   const [isMessagesLoading, setIsMessagesLoading] = useState(false);
+
+  // SCROLL TO BOTTOM
+  const [showScrollToBottom, setShowScrollToBottom] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const messagesContainerRef = useRef<HTMLDivElement | null>(null);
+  const shouldScrollInitialRef = useRef(true);
+  const isNearBottomRef = useRef(true);
+  const prevLastMessageIdRef = useRef<string | null>(null);
+
   const dispatch = useDispatch<AppDispatch>();
 
   const targetLanguage = useSelector((state: RootState) =>
@@ -149,15 +157,28 @@ export function useChatFrame() {
     setMessages,
   });
 
-  const scrollToBottom = (behavior: ScrollBehavior = "smooth") => {
+  const scrollToBottom = useCallback((behavior: ScrollBehavior = "smooth") => {
+    const container = messagesContainerRef.current;
+    if (container) {
+      container.scrollTo({
+        top: container.scrollHeight,
+        behavior,
+      });
+      return;
+    }
     messagesEndRef.current?.scrollIntoView({
       behavior,
       block: "end",
     });
-  };
+  }, []);
 
   // FETCH DANH SÁCH MESSAGE BAN ĐẦU
   useEffect(() => {
+    shouldScrollInitialRef.current = true;
+    isNearBottomRef.current = true;
+    prevLastMessageIdRef.current = null;
+    setShowScrollToBottom(false);
+
     const fetchMessages = async () => {
       if (!conversationId) return;
       setIsMessagesLoading(true);
@@ -214,10 +235,6 @@ export function useChatFrame() {
         }
 
         await emitConversationRead(conversationId);
-
-        requestAnimationFrame(() => {
-          scrollToBottom("auto");
-        });
       } catch (error) {
         console.error("Fetch messages error:", error);
       } finally {
@@ -229,12 +246,45 @@ export function useChatFrame() {
   }, [conversationId, dispatch]);
 
   useEffect(() => {
-    if (!messages.length) return;
+    if (isMessagesLoading || !messages.length) return;
 
-    requestAnimationFrame(() => {
-      scrollToBottom("smooth");
-    });
-  }, [messages.length]);
+    const lastMsg = messages[messages.length - 1];
+    const lastMsgId = lastMsg?.id || lastMsg?.tempMessageId || null;
+
+    if (shouldScrollInitialRef.current) {
+      shouldScrollInitialRef.current = false;
+      prevLastMessageIdRef.current = lastMsgId;
+      requestAnimationFrame(() => {
+        scrollToBottom("auto");
+      });
+      const timer = setTimeout(() => {
+        scrollToBottom("auto");
+      }, 120);
+      return () => clearTimeout(timer);
+    }
+
+    if (lastMsgId && lastMsgId !== prevLastMessageIdRef.current) {
+      prevLastMessageIdRef.current = lastMsgId;
+      const isMyNewMessage = String(lastMsg?.senderId) === String(currentUserId);
+      if (isNearBottomRef.current || isMyNewMessage) {
+        requestAnimationFrame(() => {
+          scrollToBottom("smooth");
+        });
+      }
+    }
+  }, [isMessagesLoading, messages, currentUserId, scrollToBottom]);
+
+  const onMessagesScroll = useCallback(
+    async (e: React.UIEvent<HTMLDivElement>) => {
+      const target = e.currentTarget;
+      const distanceFromBottom =
+        target.scrollHeight - target.scrollTop - target.clientHeight;
+      isNearBottomRef.current = distanceFromBottom < 180;
+      setShowScrollToBottom(distanceFromBottom > 180);
+      await handleScroll(e);
+    },
+    [handleScroll]
+  );
 
   // Xử lý normalize messages
   const normalizedMessages = useMemo(() => {
@@ -385,6 +435,7 @@ export function useChatFrame() {
       isLoadingLinkPreview,
       isMessagesLoading,
       isDraggingOver,
+      showScrollToBottom,
       background: background.ui,
       selection: {
         isSelectionMode: selection.isSelectionMode,
@@ -445,7 +496,8 @@ export function useChatFrame() {
       navigateToMessage,
       goToNextSearch,
       goToPrevSearch,
-      handleScroll,
+      handleScroll: onMessagesScroll,
+      scrollToBottom,
       openProfileDrawer,
       closeProfileDrawer,
       setLinkPreview,
@@ -470,6 +522,7 @@ export function useChatFrame() {
 
     ref: {
       messagesEndRef,
+      messagesContainerRef,
     },
   };
 }

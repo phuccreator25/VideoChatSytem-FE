@@ -28,7 +28,6 @@ type typeAnswerCall = {
 
 export const useWebRTC = (options?: { onConnectionFailed?: () => void }) => {
   const [remoteStream, setRemoteStream] = useState<MediaStream | null>(null);
-  const [isAccepted, setIsAccepted] = useState(false);
   const [isRinging, setIsRinging] = useState(false);
   const [isRemoteVideoMuted, setIsRemoteVideoMuted] = useState(false);
   const [isRemoteAudioMuted, setIsRemoteAudioMuted] = useState(false);
@@ -378,7 +377,6 @@ export const useWebRTC = (options?: { onConnectionFailed?: () => void }) => {
     }
     iceCandidateQueueRef.current = [];
     setRemoteStream(null);
-    setIsAccepted(false);
     setIsRinging(false);
     setIsRemoteVideoMuted(false);
     setIsRemoteAudioMuted(false);
@@ -444,8 +442,6 @@ export const useWebRTC = (options?: { onConnectionFailed?: () => void }) => {
   return {
     remoteStream,
     setRemoteStream,
-    isAccepted,
-    setIsAccepted,
     isRinging,
     setIsRinging,
     isRemoteVideoMuted,

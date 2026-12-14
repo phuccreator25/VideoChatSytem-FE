@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import {
-  bindAcceptCall,
   bindCallAnswer,
   bindCallEnd,
   bindCallOffline,
@@ -11,7 +10,6 @@ import {
   bindCallToggleMedia,
   bindCallToggleMediaError,
   bindCallCandidate,
-  unbindAcceptCall,
   unbindCallAnswer,
   unbindCallEnd,
   unbindCallOffline,
@@ -42,6 +40,9 @@ export const useVideoCall = () => {
   );
 
   const callId = useSelector((state: RootState) => state.call.callId);
+  const isAccepted = useSelector(
+    (state: RootState) => state.call.isAccepted,
+  );
   const incomingCall = useSelector(
     (state: RootState) => state.call.incomingCall,
   );
@@ -121,7 +122,7 @@ export const useVideoCall = () => {
 
   // Bộ đếm thời gian cuộc gọi
   useEffect(() => {
-    if (!webrtc.isAccepted) return;
+    if (!isAccepted) return;
     const interval = setInterval(() => {
       setCallDuration((prev) => prev + 1);
     }, 1000);
@@ -130,7 +131,7 @@ export const useVideoCall = () => {
       clearInterval(interval);
       setCallDuration(0);
     };
-  }, [webrtc.isAccepted]);
+  }, [isAccepted]);
 
   // Đăng ký các sự kiện socket lắng nghe từ đối phương dùng cho Caller
   useEffect(() => {
@@ -156,10 +157,6 @@ export const useVideoCall = () => {
       if (payload?.candidate) {
         await webrtc.handleAddIceCandidate(payload.candidate);
       }
-    };
-
-    const handleAcceptCall = () => {
-      webrtc.setIsAccepted(true);
     };
 
     const handleCallOffline = (payload: { callId: string }) => {
@@ -214,7 +211,6 @@ export const useVideoCall = () => {
 
     bindCallEnd(handleCallEndFromOpponent);
     bindCallAnswer(handleCallAnswer);
-    bindAcceptCall(handleAcceptCall);
     bindCallOffline(handleCallOffline);
     bindCallRinging(handleCallRinging);
     bindCallToggleMedia(handleCallToggleMedia);
@@ -222,7 +218,6 @@ export const useVideoCall = () => {
     bindCallCandidate(handleCallCandidate);
     return () => {
       unbindCallAnswer(handleCallAnswer);
-      unbindAcceptCall(handleAcceptCall);
       unbindCallOffline(handleCallOffline);
       unbindCallRinging(handleCallRinging);
       unbindCallToggleMedia(handleCallToggleMedia);
@@ -230,12 +225,12 @@ export const useVideoCall = () => {
       unbindCallCandidate(handleCallCandidate);
       unbindCallEnd(handleCallEndFromOpponent);
     };
-  }, [activeCallId, currentUser, webrtc.isRemoteDescSet, webrtc.isAccepted]);
+  }, [activeCallId, currentUser, webrtc.isRemoteDescSet]);
 
   // Cảnh báo chống bấm nhầm F5 hoặc tắt tab khi đang trong cuộc gọi
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (webrtc.isAccepted) {
+      if (isAccepted) {
         e.preventDefault();
       }
     };
@@ -244,7 +239,7 @@ export const useVideoCall = () => {
     return () => {
       window.removeEventListener("beforeunload", handleBeforeUnload);
     };
-  }, [webrtc.isAccepted]);
+  }, [isAccepted]);
 
   // Giải phóng media thiết bị khi component unmount
   useEffect(() => {
@@ -282,12 +277,12 @@ export const useVideoCall = () => {
 
   // auto bật/tắt ghi âm giọng nói theo trạng thái cuộc gọi và micro
   useEffect(() => {
-    if (webrtc.isAccepted && !media.isAudioMuted) {
+    if (isAccepted && !media.isAudioMuted) {
       startListening(currentUser?.fullname || "User", activeCallId || null);
     } else {
       stopListening();
     }
-  }, [webrtc.isAccepted, media.isAudioMuted, currentUser?.fullname, activeCallId, startListening, stopListening]);
+  }, [isAccepted, media.isAudioMuted, currentUser?.fullname, activeCallId, startListening, stopListening]);
 
 
   return {
@@ -300,7 +295,7 @@ export const useVideoCall = () => {
       isFullScreen,
       isRemoteVideoMuted: webrtc.isRemoteVideoMuted,
       isRemoteAudioMuted: webrtc.isRemoteAudioMuted,
-      isAccepted: webrtc.isAccepted,
+      isAccepted,
       callDuration,
       isRinging: webrtc.isRinging,
       isReconnecting: webrtc.isReconnecting,

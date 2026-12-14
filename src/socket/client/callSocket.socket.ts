@@ -118,6 +118,13 @@ export const emitCallReconnectAnswer = (payload: {
   socket.emit("call:reconnect:answer", payload);
 }
 
+export const emitCheckCallStatus = (callId: string) => {
+  const socket = getSocket();
+  if (socket.connected && callId) {
+    socket.emit("call:check-status", { callId });
+  }
+};
+
 // ==========================================
 // II. BINDERS & UNBINDERS (TÍN HIỆU LẮNG NGHE)
 // ==========================================

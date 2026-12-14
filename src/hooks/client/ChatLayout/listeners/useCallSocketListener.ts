@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useSnackbar } from "notistack";
 import type { AppDispatch, RootState } from "../../../../redux/store";
@@ -6,19 +6,24 @@ import {
   closeIncomingCall,
   openIncomingCall,
   setCallId,
+  setCallAccepted,
   onEndCallAction,
   clearCallId,
   closeCallModal,
   onAcceptCallAction,
 } from "../../../../redux/client/call.redux";
 import {
+  bindAcceptCall,
   bindCallEnd,
   bindCallInitiated,
   bindCallOfferSuccess,
+  emitCheckCallStatus,
+  unbindAcceptCall,
   unbindCallEnd,
   unbindCallInitiated,
   unbindCallOfferSuccess,
 } from "../../../../socket/client/callSocket.socket";
+import { getSocket } from "../../../../socket/socket";
 import type { CallEndPayload } from "../../../../types/call/call.type";
 import type { CallOfferSuccessPayload } from "../../../../types/call/callSocket.type";
 
@@ -32,7 +37,19 @@ export default function useCallSocketListener(currentUserId: string) {
   const isCallModalOpen = useSelector(
     (state: RootState) => state.call.isCallModalOpen,
   );
+  const callId = useSelector((state: RootState) => state.call.callId);
   const userData = useSelector((state: RootState) => state.chat.userData);
+
+  const isCallModalOpenRef = useRef(isCallModalOpen.isOpen);
+  const activeCallIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    isCallModalOpenRef.current = isCallModalOpen.isOpen;
+  }, [isCallModalOpen.isOpen]);
+
+  useEffect(() => {
+    activeCallIdRef.current = callId || incomingCall.callId || null;
+  }, [callId, incomingCall.callId]);
 
   useEffect(() => {
     if (!currentUserId) return;
@@ -46,6 +63,10 @@ export default function useCallSocketListener(currentUserId: string) {
     const handleCallInitiatedEvent = (payload: { callId: string }) => { // Nhận call Id
       console.log("Caller nhận được callId từ socket: ", payload);
       if (payload.callId) {
+        if (!isCallModalOpenRef.current) {
+          dispatch(onEndCallAction({ callId: payload.callId, endReason: "cancelled" }));
+          return;
+        }
         dispatch(setCallId(payload.callId));
       }
     };
@@ -70,13 +91,31 @@ export default function useCallSocketListener(currentUserId: string) {
       }
     };
 
+    const handleAcceptCallEvent = () => {
+      dispatch(setCallAccepted(true));
+    };
+
+    const handleSocketReconnect = () => {
+      if (activeCallIdRef.current) {
+        emitCheckCallStatus(activeCallIdRef.current);
+      }
+    };
+
+    const socket = getSocket();
+    //check trường hợp nếu vừa reconnect mà FE khong có call nào thì emit để kiểm tra DB 
+    // -> tiến hành emit cho callee nếu có tránh treo UI callee
+    socket.on("connect", handleSocketReconnect);
+
     bindCallOfferSuccess(handleCallOfferSuccessEvent);
     bindCallInitiated(handleCallInitiatedEvent);
+    bindAcceptCall(handleAcceptCallEvent);
     bindCallEnd(handleCallEndEvent);
 
     return () => {
+      socket.off("connect", handleSocketReconnect);
       unbindCallOfferSuccess(handleCallOfferSuccessEvent);
       unbindCallInitiated(handleCallInitiatedEvent);
+      unbindAcceptCall(handleAcceptCallEvent);
       unbindCallEnd(handleCallEndEvent);
     };
   }, [dispatch, currentUserId, enqueueSnackbar]);

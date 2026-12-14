@@ -1,9 +1,12 @@
 import Box from "@mui/material/Box";
+import IconButton from "@mui/material/IconButton";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
+import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import BlockRoundedIcon from "@mui/icons-material/BlockRounded";
 import DoNotDisturbOnRoundedIcon from "@mui/icons-material/DoNotDisturbOnRounded";
+import KeyboardArrowDownRoundedIcon from "@mui/icons-material/KeyboardArrowDownRounded";
 
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 
@@ -33,7 +36,7 @@ export default function ChatFrame() {
     ui,
     data,
     handler,
-    ref: { messagesEndRef },
+    ref: { messagesEndRef, messagesContainerRef },
   } = useChatFrame();
 
   const { conversationId } = useParams()
@@ -98,10 +101,10 @@ export default function ChatFrame() {
         height: "100%",
         borderRadius: { xs: 0, sm: 5 },
         overflow: "hidden",
+        isolation: "isolate",
+        transform: "translateZ(0)",
+        WebkitMaskImage: "-webkit-radial-gradient(white, black)",
         bgcolor: "#eef3fb",
-        ...(activeBackground
-          ? getBackgroundPreviewStyle(activeBackground.type, activeBackground.value)
-          : {}),
         border: { xs: "none", sm: "1px solid rgba(148, 163, 184, 0.24)" },
         boxShadow: "0 20px 48px rgba(15, 23, 42, 0.14)",
         display: "flex",
@@ -109,18 +112,6 @@ export default function ChatFrame() {
         minHeight: 0,
         position: "relative",
         textAlign: "left",
-        transition: "background 0.25s ease",
-        "&::before": {
-          content: '""',
-          position: "absolute",
-          inset: 0,
-          pointerEvents: "none",
-          background: activeBackground
-            ? activeBackground.type === "image"
-              ? "rgba(255, 255, 255, 0.14)"
-              : "transparent"
-            : "radial-gradient(circle at 15% 12%, rgba(99,102,241,0.16), transparent 34%), radial-gradient(circle at 88% 92%, rgba(56,189,248,0.14), transparent 35%)",
-        },
         "& > *": {
           position: "relative",
           zIndex: 1,
@@ -153,6 +144,26 @@ export default function ChatFrame() {
             minWidth: 0,
             width: "100%",
             position: "relative",
+            bgcolor: "#eef3fb",
+            ...(activeBackground
+              ? getBackgroundPreviewStyle(activeBackground.type, activeBackground.value)
+              : {}),
+            transition: "background 0.25s ease",
+            "&::before": {
+              content: '""',
+              position: "absolute",
+              inset: 0,
+              pointerEvents: "none",
+              background: activeBackground
+                ? activeBackground.type === "image"
+                  ? "rgba(255, 255, 255, 0.14)"
+                  : "transparent"
+                : "radial-gradient(circle at 15% 12%, rgba(99,102,241,0.16), transparent 34%), radial-gradient(circle at 88% 92%, rgba(56,189,248,0.14), transparent 35%)",
+            },
+            "& > *": {
+              position: "relative",
+              zIndex: 1,
+            },
           }}
         >
           <PinnedMessageStrip
@@ -179,18 +190,29 @@ export default function ChatFrame() {
           />
 
           <Box
-            onScroll={handler.handleScroll}
             sx={{
+              position: "relative",
               flex: 1,
               minHeight: 0,
               minWidth: 0,
-              overflowY: "auto",
-              overflowX: "hidden",
-              px: { xs: 2, sm: 3, md: 3.5 },
-              py: 3,
-              ...customScrollbarSx,
+              display: "flex",
+              flexDirection: "column",
             }}
           >
+            <Box
+              ref={messagesContainerRef}
+              onScroll={handler.handleScroll}
+              sx={{
+                flex: 1,
+                minHeight: 0,
+                minWidth: 0,
+                overflowY: "auto",
+                overflowX: "hidden",
+                px: { xs: 2, sm: 3, md: 3.5 },
+                py: 3,
+                ...customScrollbarSx,
+              }}
+            >
             <Stack spacing={3} sx={{ minWidth: 0, width: "100%" }}>
               {ui.isMessagesLoading ? (
                 Array.from({ length: 6 }).map((_, idx) => (
@@ -260,6 +282,36 @@ export default function ChatFrame() {
 
               <Box ref={messagesEndRef} />
             </Stack>
+          </Box>
+
+          {ui.showScrollToBottom && (
+            <Tooltip title="Scroll to latest message" arrow placement="left">
+              <IconButton
+                aria-label="Scroll to latest message"
+                onClick={() => handler.scrollToBottom("smooth")}
+                sx={{
+                  position: "absolute",
+                  right: { xs: 14, sm: 22 },
+                  bottom: 14,
+                  zIndex: 15,
+                  width: 38,
+                  height: 38,
+                  bgcolor: "rgba(255, 255, 255, 0.92)",
+                  backdropFilter: "blur(10px)",
+                  color: COLORS.primary,
+                  border: "1px solid rgba(148, 163, 184, 0.28)",
+                  boxShadow: "0 8px 22px rgba(15, 23, 42, 0.16)",
+                  transition: "transform 180ms ease, background-color 180ms ease",
+                  "&:hover": {
+                    bgcolor: "#FFFFFF",
+                    transform: "translateY(-2px)",
+                  },
+                }}
+              >
+                <KeyboardArrowDownRoundedIcon />
+              </IconButton>
+            </Tooltip>
+          )}
           </Box>
 
           {ui.background.isBgPickerOpen && (
