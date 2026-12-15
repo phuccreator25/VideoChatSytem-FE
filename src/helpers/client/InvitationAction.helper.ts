@@ -85,11 +85,7 @@ export default function useInvitationAction() {
 
       return true;
     } catch (error: any) {
-      enqueueSnackbar(
-        error?.response?.data?.message || "Failed to accept invitation",
-        { variant: "error" },
-      );
-
+      console.log('Error accept invitation: ', error);
       return false;
     }
   };

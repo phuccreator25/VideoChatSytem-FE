@@ -126,6 +126,7 @@ export function ContactRow({ item, rowAction }: ContactRowType) {
 
         <IconButton
           size="small"
+          aria-label={item.fullname ? `Actions for ${item.fullname}` : "Contact actions"}
           onClick={(event) => {
             event.stopPropagation();
             handlers.setSelectedContact(item);

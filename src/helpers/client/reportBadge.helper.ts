@@ -18,7 +18,7 @@ export const getStatusBadgeStyle = (status: ReportStatus) => {
             };
         case 'resolved':
             return {
-                color: '#059669', // Xanh ngọc
+                color: '#047857', // Xanh ngọc đậm
                 bg: '#ECFDF5',
                 border: '#A7F3D0',
                 dot: '#10B981',

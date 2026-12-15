@@ -80,6 +80,7 @@ export function PinnedMessageStrip({
                     <Tooltip title={expanded ? "Collapse" : `View ${pinMessagesNotShow.length} other messages`} placement="left" arrow>
                         <IconButton
                             size="small"
+                            aria-label={expanded ? "Collapse pinned messages" : "Expand pinned messages"}
                             onClick={() => setExpanded((v) => !v)}
                             sx={{
                                 width: 22,

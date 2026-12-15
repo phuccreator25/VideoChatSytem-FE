@@ -84,7 +84,7 @@ export function SettingRow({ item }: { item: SettingItem }) {
               sx={{
                 mt: 0.5,
                 fontSize: 13.5,
-                color: '#7b8190',
+                color: '#5b6478',
                 lineHeight: 1.4,
               }}
             >

@@ -9,13 +9,6 @@ export default defineConfig({
     babel({ presets: [reactCompilerPreset()] })
   ],
   build: {
-    modulePreload: {
-      resolveDependencies(_filename, deps) {
-        return deps.filter(
-          (dep) => !dep.includes('vendor-charts') && !dep.includes('vendor-media')
-        );
-      },
-    },
     rolldownOptions: {
       output: {
         manualChunks(id) {
@@ -41,12 +34,6 @@ export default defineConfig({
             }
             if (id.includes('@mui/') || id.includes('@emotion/')) {
               return 'vendor-mui';
-            }
-            if (id.includes('recharts') || id.includes('d3-')) {
-              return 'vendor-charts';
-            }
-            if (id.includes('emoji-picker-react') || id.includes('@giphy/')) {
-              return 'vendor-media';
             }
             if (id.includes('socket.io-client') || id.includes('engine.io-client')) {
               return 'vendor-socket';

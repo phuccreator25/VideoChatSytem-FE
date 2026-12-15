@@ -11,15 +11,20 @@ import SendRoundedIcon from "@mui/icons-material/SendRounded";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import { SelectedImagesPreview } from "./SelectedFilesPreview.chat";
 import { ACCEPTED_NON_IMAGE_FILE_TYPES } from "../../../../data/FilesType.data";
-import { useCallback, useMemo, useState, useRef } from "react";
+import { Suspense, lazy, useCallback, useMemo, useState, useRef } from "react";
 import { CONFIG } from "../../../../config/appConfig";
 import { GiphyFetch } from "@giphy/js-fetch-api";
 import type { IGif } from "@giphy/js-types";
 import { SelectedGifPreview } from "./SelectedGifPreview.chat";
 import type { MessageType, SelectedGif } from "../../../../types/chat/chat.model.type";
-import { EmoijPopover } from "./emojiPopover.chat";
-import { GifPopover } from "./gifPopover.chat";
 import { ReplyPreview } from "./ReplyPreview.chat";
+
+const EmoijPopover = lazy(() =>
+  import("./emojiPopover.chat").then((m) => ({ default: m.EmoijPopover }))
+);
+const GifPopover = lazy(() =>
+  import("./gifPopover.chat").then((m) => ({ default: m.GifPopover }))
+);
 import { SelectedLinkPreview } from "./SelectedLinkPreview.chat";
 import StopRoundedIcon from "@mui/icons-material/StopRounded";
 import { Tooltip, Popover } from "@mui/material";
@@ -543,23 +548,31 @@ export function InputBar({
       </Stack>
 
       {/* ── Emoji ── */}
-      <EmoijPopover
-        isEmojiOpen={isEmojiOpen}
-        emojiAnchorEl={emojiAnchorEl}
-        setEmojiAnchorEl={setEmojiAnchorEl}
-        onApplyEmoji={onApplyEmoji}
-      />
+      {isEmojiOpen && (
+        <Suspense fallback={null}>
+          <EmoijPopover
+            isEmojiOpen={isEmojiOpen}
+            emojiAnchorEl={emojiAnchorEl}
+            setEmojiAnchorEl={setEmojiAnchorEl}
+            onApplyEmoji={onApplyEmoji}
+          />
+        </Suspense>
+      )}
 
       {/* ── GIF ── */}
-      <GifPopover
-        isGifOpen={isGifOpen}
-        gifAnchorEl={gifAnchorEl}
-        setGifAnchorEl={setGifAnchorEl}
-        gifSearch={gifSearch}
-        setGifSearch={setGifSearch}
-        fetchGifs={fetchGifs}
-        onSelectGif={onSelectGif}
-      />
+      {isGifOpen && (
+        <Suspense fallback={null}>
+          <GifPopover
+            isGifOpen={isGifOpen}
+            gifAnchorEl={gifAnchorEl}
+            setGifAnchorEl={setGifAnchorEl}
+            gifSearch={gifSearch}
+            setGifSearch={setGifSearch}
+            fetchGifs={fetchGifs}
+            onSelectGif={onSelectGif}
+          />
+        </Suspense>
+      )}
 
       {/* ── Mobile Utilities Popover ── */}
       <Popover

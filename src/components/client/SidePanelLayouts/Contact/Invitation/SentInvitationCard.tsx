@@ -74,6 +74,7 @@ export function SentInvitationCard({
         <Stack direction="row" spacing={1.5} alignItems="flex-start">
           <Avatar
             src={item.avatar}
+            alt={item.fullname || "User avatar"}
             sx={{
               width: { xs: 44, sm: 52 },
               height: { xs: 44, sm: 52 },
@@ -120,6 +121,7 @@ export function SentInvitationCard({
               </Box>
 
               <IconButton
+                aria-label={item.fullname ? `Message ${item.fullname}` : "Open conversation"}
                 onClick={() => handleOpenConversation(item.receiverId)}
                 disabled={isSubmitting}
                 sx={{

@@ -145,6 +145,7 @@ export function PinRow({
         >
             <Avatar
                 src={avatar}
+                alt={name || "User avatar"}
                 sx={{ width: 24, height: 24, fontSize: 9, fontWeight: 600, flexShrink: 0 }}
             >
                 {!avatar && getInitials(name)}
@@ -159,10 +160,11 @@ export function PinRow({
                 </Box>
             </Box>
 
-            <Tooltip title="Unpin" placement="left" arrow>
+            <Tooltip title="Unpin" describeChild placement="left" arrow>
                 <span>
                     <IconButton
                         size="small"
+                        aria-label="Unpin"
                         disabled={isUnpinning}
                         onClick={(e) => {
                             e.stopPropagation();

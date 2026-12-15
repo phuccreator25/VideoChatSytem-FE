@@ -292,7 +292,7 @@ export default function ReportCard({
                 py: 0.2,
                 borderRadius: '6px',
                 bgcolor: '#ECFDF5',
-                color: '#059669',
+                color: '#047857',
                 border: '1px solid #A7F3D0',
                 fontSize: '11px',
                 fontWeight: 600,
@@ -312,7 +312,7 @@ export default function ReportCard({
               sx={{
                 fontSize: '11.5px',
                 fontWeight: 600,
-                color: '#6366F1',
+                color: '#4f46e5',
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 0.5,
@@ -326,7 +326,7 @@ export default function ReportCard({
             <Typography
               sx={{
                 fontSize: '11px',
-                color: '#94A3B8',
+                color: '#64748B',
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',

@@ -98,6 +98,7 @@ export function ReceivedInvitationCard({
         <Stack direction="row" spacing={1.5} alignItems="flex-start">
           <Avatar
             src={item.avatar}
+            alt={item.fullname || "User avatar"}
             sx={{
               width: { xs: 44, sm: 52 },
               height: { xs: 44, sm: 52 },
@@ -144,6 +145,7 @@ export function ReceivedInvitationCard({
               </Box>
 
               <IconButton
+                aria-label={item.fullname ? `Message ${item.fullname}` : "Open conversation"}
                 onClick={() => handleOpenConversation(item.senderId)}
                 disabled={isSubmitting}
                 sx={{
@@ -251,12 +253,12 @@ export function ReceivedInvitationCard({
                 textTransform: "none",
                 fontWeight: 700,
                 fontSize: 15,
-                bgcolor: "#2b6cff",
+                bgcolor: "#2563eb",
                 color: "#fff",
-                boxShadow: "0 8px 18px rgba(43, 108, 255, 0.22)",
+                boxShadow: "0 8px 18px rgba(37, 99, 235, 0.22)",
                 "&:hover": {
-                  bgcolor: "#2058d7",
-                  boxShadow: "0 10px 20px rgba(43, 108, 255, 0.28)",
+                  bgcolor: "#1d4ed8",
+                  boxShadow: "0 10px 20px rgba(37, 99, 235, 0.28)",
                 },
               }}
             >

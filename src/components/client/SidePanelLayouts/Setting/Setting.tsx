@@ -170,13 +170,13 @@ export function Setting({ onRailChange }: SettingProps) {
               fontWeight: 800,
               letterSpacing: 0.6,
               textTransform: "uppercase",
-              color: "#8d93a1",
+              color: "#5b6478",
             }}
           >
             Account Settings
           </Typography>
 
-          <List disablePadding>
+          <List component="div" disablePadding>
             {menuItems.slice(0, 3).map((item) => (
               <SettingRow key={item.key} item={item} />
             ))}
@@ -192,13 +192,13 @@ export function Setting({ onRailChange }: SettingProps) {
               fontWeight: 800,
               letterSpacing: 0.6,
               textTransform: "uppercase",
-              color: "#8d93a1",
+              color: "#5b6478",
             }}
           >
             Support & Security
           </Typography>
 
-          <List disablePadding>
+          <List component="div" disablePadding>
             {menuItems.slice(3).map((item) => (
               <SettingRow key={item.key} item={item} />
             ))}

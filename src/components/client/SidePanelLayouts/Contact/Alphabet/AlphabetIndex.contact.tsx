@@ -28,7 +28,7 @@ export function AlphabetIndex({ section, rowAction }: AlphabetType) {
         {section.letter}
       </Typography>
 
-      <List disablePadding>
+      <List component="div" disablePadding>
         {section.items.map((item) => (
           <ContactRow
             key={item.userId}
