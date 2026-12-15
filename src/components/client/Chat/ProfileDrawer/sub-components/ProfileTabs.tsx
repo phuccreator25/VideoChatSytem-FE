@@ -148,7 +148,7 @@ export function ProfileTabs({
                     ...(isVideo
                       ? { bgcolor: "#0f172a" }
                       : {
-                          background: `url(${photo.fileUrl})`,
+                          background: `url("${String(photo.fileUrl || "").replace(/["\\]/g, "\\$&")}")`,
                           backgroundSize: "cover",
                           backgroundPosition: "center",
                         }),

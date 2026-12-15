@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import Tooltip from "@mui/material/Tooltip";
@@ -35,17 +35,44 @@ export function MessageActions({
 }: Props) {
   const [popoverAnchor, setPopoverAnchor] = useState<HTMLElement | null>(null);
   const [isReportOpen, setIsReportOpen] = useState(false);
+  // UI
+  const [isVertical, setIsVertical] = useState(false);
+  const actionRef = useRef<HTMLDivElement | null>(null);
 
   const currentUser = useSelector((state: RootState) => state.user.currentUser);
   const chatUserData = useSelector((state: RootState) => state.chat.userData);
   const { isSelectionMode, startSelection } = useMessageSelectionContext();
 
+  // Không áp dụng báo cáo cho call và gif
+  const isReportable = msg.type !== "call" && msg.type !== "gif";
+  const showReportBtn = isReportable && isLeft;
+  const horizontalOffset = showReportBtn ? 136 : 106;
+  const activeOffset = isVertical ? 40 : horizontalOffset;
+
+  // Xử lý UI khi action chat bị cắt
+  useEffect(() => {
+    if (isSelectionMode) return;
+    const bubbleEl = actionRef.current?.parentElement;
+    const rowEl = bubbleEl?.parentElement;
+    if (!bubbleEl || !rowEl) return;
+
+    const updateLayout = () => {
+      const availableSpace = rowEl.clientWidth - bubbleEl.offsetWidth;
+      setIsVertical(availableSpace < horizontalOffset + 4);
+    };
+
+    updateLayout();
+
+    const observer = new ResizeObserver(updateLayout);
+    observer.observe(bubbleEl);
+    observer.observe(rowEl);
+
+    return () => observer.disconnect();
+  }, [horizontalOffset, isSelectionMode]);
+
   if (isSelectionMode) {
     return null;
   }
-
-  // Không áp dụng báo cáo cho call và gif
-  const isReportable = msg.type !== "call" && msg.type !== "gif";
 
   const handleMoreClick = (e: React.MouseEvent<HTMLElement>) => {
     setPopoverAnchor(e.currentTarget);
@@ -98,12 +125,11 @@ export function MessageActions({
     fileSize: firstAttachment?.fileSize || undefined,
   };
 
-  const offsetDistance = isReportable ? 140 : 110;
-
   return (
     <>
       <Stack
-        direction="row"
+        ref={actionRef}
+        direction={isVertical ? "column" : "row"}
         spacing={0.25}
         alignItems="center"
         className="message-actions"
@@ -112,17 +138,18 @@ export function MessageActions({
           top: "50%",
           transform: "translateY(-50%)",
           ...(isLeft
-            ? { right: -offsetDistance }
-            : { left: -offsetDistance }),
-          zIndex: 10,
+            ? { right: -activeOffset }
+            : { left: -activeOffset }),
+          zIndex: 20,
           bgcolor: "background.paper",
           border: "0.5px solid",
           borderColor: "rgba(148,163,184,0.35)",
           borderRadius: "20px",
-          px: 0.5,
-          py: 0.375,
-          opacity: 0,
-          pointerEvents: "none",
+          boxShadow: "0 4px 14px rgba(15, 23, 42, 0.12)",
+          px: isVertical ? 0.375 : 0.5,
+          py: isVertical ? 0.5 : 0.375,
+          opacity: popoverAnchor ? 1 : 0,
+          pointerEvents: popoverAnchor ? "auto" : "none",
           transition: "opacity 0.15s ease",
         }}
       >
@@ -131,8 +158,8 @@ export function MessageActions({
             size="small"
             onClick={() => onReply?.(msg)}
             sx={{
-              width: 30,
-              height: 30,
+              width: { xs: 28, md: 30 },
+              height: { xs: 28, md: 30 },
               color: "text.secondary",
               "&:hover": { color: "text.primary", bgcolor: "action.hover" },
             }}
@@ -146,8 +173,8 @@ export function MessageActions({
             size="small"
             onClick={() => onShare?.(msg)}
             sx={{
-              width: 30,
-              height: 30,
+              width: { xs: 28, md: 30 },
+              height: { xs: 28, md: 30 },
               color: "text.secondary",
               "&:hover": { color: "text.primary", bgcolor: "action.hover" },
             }}
@@ -162,8 +189,8 @@ export function MessageActions({
               size="small"
               onClick={() => setIsReportOpen(true)}
               sx={{
-                width: 30,
-                height: 30,
+                width: { xs: 28, md: 30 },
+                height: { xs: 28, md: 30 },
                 color: "text.secondary",
                 "&:hover": { color: "#ef4444", bgcolor: "rgba(239, 68, 68, 0.08)" },
               }}
@@ -178,8 +205,8 @@ export function MessageActions({
             size="small"
             onClick={handleMoreClick}
             sx={{
-              width: 30,
-              height: 30,
+              width: { xs: 28, md: 30 },
+              height: { xs: 28, md: 30 },
               color: popoverAnchor ? "text.primary" : "text.secondary",
               bgcolor: popoverAnchor ? "action.hover" : "transparent",
               "&:hover": { color: "text.primary", bgcolor: "action.hover" },

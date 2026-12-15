@@ -80,8 +80,8 @@ export function ImageFrame({
 
   const gridTemplateColumns =
     normalizedImages.length === 1
-      ? "minmax(220px, 420px)"
-      : "repeat(2, minmax(150px, 1fr))";
+      ? { xs: "minmax(0, 1fr)", sm: "minmax(220px, 420px)" }
+      : { xs: "repeat(2, minmax(0, 1fr))", sm: "repeat(2, minmax(150px, 1fr))" };
 
   const { onHandleDownloadFile } = useDownloadFile();
   const dispatch = useDispatch<AppDispatch>();
@@ -102,9 +102,10 @@ export function ImageFrame({
           px: 1.4,
           pt: 1.4,
           pb: 1.15,
-          width: "fit-content",
-          minWidth: { xs: 250, sm: 320 },
-          maxWidth: { xs: "92vw", sm: 540 },
+          width: { xs: "100%", sm: "fit-content" },
+          minWidth: { xs: 0, sm: 320 },
+          maxWidth: { xs: "100%", sm: 540 },
+          boxSizing: "border-box",
           boxShadow: "0 10px 26px rgba(15, 23, 42, 0.08)",
         }}
       >

@@ -174,8 +174,9 @@ export const MessageItem = memo(function MessageItem({
         src={avatar}
         alt={displayName || "User avatar"}
         sx={{
-          width: 42,
-          height: 42,
+          width: { xs: 32, sm: 42 },
+          height: { xs: 32, sm: 42 },
+          flexShrink: 0,
           boxShadow: "0 8px 18px rgba(15, 23, 42, 0.18)",
           border: "2px solid rgba(255,255,255,0.9)",
         }}

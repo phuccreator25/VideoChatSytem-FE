@@ -116,6 +116,9 @@ export function FileMessageBubble({
           onMouseLeave={onMouseLeave}
           sx={{
             position: "relative",
+            width: "fit-content",
+            maxWidth: { xs: "calc(100% - 42px)", sm: "100%" },
+            minWidth: 0,
             opacity: msg.status === "sending" ? 0.78 : 1,
             mb: (msg.reactions?.length ?? 0) > 0 ? "18px" : 0,
             display: "flex",

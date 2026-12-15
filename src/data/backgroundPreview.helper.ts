@@ -88,9 +88,10 @@ export const getBackgroundPreviewStyle = (
   }
 
   if (type === "image") {
+    const safeUrl = value ? value.replace(/["\\]/g, "\\$&") : "";
     return {
       backgroundColor: "#e2e8f0",
-      backgroundImage: value ? `url(${value})` : "none",
+      backgroundImage: safeUrl ? `url("${safeUrl}")` : "none",
       backgroundSize: "cover",
       backgroundPosition: "center",
       backgroundRepeat: "no-repeat",

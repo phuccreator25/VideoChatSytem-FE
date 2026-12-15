@@ -161,7 +161,7 @@ export function Header({ userData, onSearchMessage, onOpenProfileDrawer }: Heade
               sx={{
                 fontSize: { xs: 11, sm: 13 },
                 fontWeight: 600,
-                color: isOnline ? "#16a34a" : "#6b7280",
+                color: isOnline ? "#15803d" : "#6b7280",
                 lineHeight: 1.2,
                 overflow: "hidden",
                 textOverflow: "ellipsis",

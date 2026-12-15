@@ -9,6 +9,7 @@ import InputBase from "@mui/material/InputBase";
 import Select from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
 import Button from "@mui/material/Button";
+import Divider from "@mui/material/Divider";
 
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import VideocamOutlinedIcon from "@mui/icons-material/VideocamOutlined";
@@ -22,6 +23,7 @@ import TranslateRoundedIcon from "@mui/icons-material/TranslateRounded";
 import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 import WallpaperRoundedIcon from "@mui/icons-material/WallpaperRounded";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
+import PersonRemoveOutlinedIcon from "@mui/icons-material/PersonRemoveOutlined";
 
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch, RootState } from "../../../../../redux/store";
@@ -37,8 +39,8 @@ const MOCK_MUTUAL_GROUPS = [
 ];
 
 const actionButtonSx = {
-  width: 44,
-  height: 44,
+  width: 42,
+  height: 42,
   borderRadius: "50%",
   color: "#64748b",
   backgroundColor: "rgba(241, 245, 249, 0.8)",
@@ -100,6 +102,8 @@ type ProfileHeaderProps = {
   onSelectLanguage: (val: string) => void;
   onOpenReportModal?: () => void;
   onOpenBackgroundPicker?: () => void;
+  isFriend?: boolean;
+  onOpenRemoveFriendModal?: () => void;
 };
 
 export function ProfileHeader({
@@ -118,6 +122,8 @@ export function ProfileHeader({
   onSelectLanguage,
   onOpenReportModal,
   onOpenBackgroundPicker,
+  isFriend = false,
+  onOpenRemoveFriendModal,
 }: ProfileHeaderProps) {
   const dispatch = useDispatch<AppDispatch>();
   const isOnline = useSelector((state: RootState) =>
@@ -321,7 +327,7 @@ export function ProfileHeader({
       </Box>
 
       {/* Quick Actions Panel */}
-      <Stack direction="row" spacing={1.75} justifyContent="center">
+      <Stack direction="row" spacing={1.5} justifyContent="center" flexWrap="wrap" useFlexGap>
         <Tooltip title="Audio Call" arrow>
           <IconButton disabled={isBlocked || isMeBlocked} sx={actionButtonSx} onClick={() => dispatch(openCallModal({ type: "voice" }))}>
             <CallOutlinedIcon sx={{ fontSize: 18 }} />
@@ -373,167 +379,204 @@ export function ProfileHeader({
             <DeleteRoundedIcon sx={{ fontSize: 18 }} />
           </IconButton>
         </Tooltip>
-        <Tooltip title="Báo cáo tài khoản" arrow>
-          <IconButton
-            onClick={onOpenReportModal}
-            sx={{
-              ...actionButtonSx,
-              "&:hover": {
-                backgroundColor: "#ef4444",
-                color: "#ffffff",
-                borderColor: "#ef4444",
-                transform: "scale(1.12) translateY(-2px)",
-                boxShadow: "0 8px 16px rgba(239, 68, 68, 0.28)",
-              },
-            }}
-          >
-            <FlagOutlinedIcon sx={{ fontSize: 18 }} />
-          </IconButton>
-        </Tooltip>
+        {isFriend && onOpenRemoveFriendModal && (
+          <Tooltip title="Remove Friend" arrow>
+            <IconButton
+              onClick={onOpenRemoveFriendModal}
+              sx={{
+                ...actionButtonSx,
+                "&:hover": {
+                  backgroundColor: "#ef4444",
+                  color: "#ffffff",
+                  borderColor: "#ef4444",
+                  transform: "scale(1.12) translateY(-2px)",
+                  boxShadow: "0 8px 16px rgba(239, 68, 68, 0.28)",
+                },
+              }}
+            >
+              <PersonRemoveOutlinedIcon sx={{ fontSize: 18 }} />
+            </IconButton>
+          </Tooltip>
+        )}
       </Stack>
 
-      {/* Target Language Selection Card */}
+      {/* Chat Preferences Card (Translate + Background) */}
       <Paper
         elevation={0}
         sx={{
-          p: 1.75,
-          px: 2,
+          p: 2.25,
           borderRadius: 4.5,
           bgcolor: "rgba(255, 255, 255, 0.45)",
           border: "1px solid rgba(255, 255, 255, 0.5)",
           boxShadow: "0 8px 24px rgba(15, 23, 42, 0.01)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          transition: "all 0.2s ease-in-out",
-          "&:hover": {
-            bgcolor: "rgba(255, 255, 255, 0.65)",
-            borderColor: "rgba(99, 102, 241, 0.3)",
-          },
+          textAlign: "left",
         }}
       >
-        <Stack direction="row" spacing={1.5} alignItems="center" sx={{ minWidth: 0, flex: 1 }}>
-          <Box
-            sx={{
-              width: 34,
-              height: 34,
-              borderRadius: "50%",
-              bgcolor: "rgba(99, 102, 241, 0.1)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              color: "#6366f1",
-              flexShrink: 0,
-            }}
-          >
-            <TranslateRoundedIcon sx={{ fontSize: 18 }} />
-          </Box>
-
-          <Typography
-            variant="body2"
-            sx={{
-              fontWeight: 600,
-              color: "#334155",
-              fontSize: "13.5px",
-              whiteSpace: "nowrap",
-            }}
-          >
-            Translate To:
-          </Typography>
-
-          <Select
-            value={targetLanguage}
-            onChange={(e) => onSelectLanguage(e.target.value)}
-            size="small"
-            variant="standard"
-            disableUnderline
-            sx={{
-              fontSize: "13px",
-              fontWeight: 700,
-              color: "#4f46e5",
-              bgcolor: "rgba(79, 70, 229, 0.06)",
-              borderRadius: "10px",
-              px: 1.25,
-              py: 0.25,
-              "& .MuiSelect-select": {
-                py: "3px !important",
-                pr: "22px !important",
-                display: "flex",
-                alignItems: "center",
-              },
-              "& .MuiSelect-icon": {
-                color: "#4f46e5",
-                fontSize: 18,
-                right: 4,
-              },
-            }}
-          >
-            <MenuItem value="vi" sx={{ fontSize: "13px", fontWeight: 600 }}>Vietnamese</MenuItem>
-            <MenuItem value="en" sx={{ fontSize: "13px", fontWeight: 600 }}>English</MenuItem>
-            <MenuItem value="ja" sx={{ fontSize: "13px", fontWeight: 600 }}>Japanese</MenuItem>
-            <MenuItem value="ko" sx={{ fontSize: "13px", fontWeight: 600 }}>Korean</MenuItem>
-            <MenuItem value="zh" sx={{ fontSize: "13px", fontWeight: 600 }}>Chinese</MenuItem>
-            <MenuItem value="fr" sx={{ fontSize: "13px", fontWeight: 600 }}>French</MenuItem>
-            <MenuItem value="es" sx={{ fontSize: "13px", fontWeight: 600 }}>Spanish</MenuItem>
-          </Select>
-        </Stack>
-      </Paper>
-
-      {/* Chat Background Picker Trigger */}
-      {onOpenBackgroundPicker && (
-        <Paper
-          elevation={0}
-          onClick={onOpenBackgroundPicker}
+        <Typography
+          variant="caption"
           sx={{
-            p: 1.5,
-            px: 2,
-            borderRadius: 4.5,
-            bgcolor: "rgba(255, 255, 255, 0.45)",
-            border: "1px solid rgba(255, 255, 255, 0.5)",
-            boxShadow: "0 8px 24px rgba(15, 23, 42, 0.01)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            cursor: "pointer",
-            transition: "all 0.2s ease",
-            "&:hover": {
-              bgcolor: "rgba(255, 255, 255, 0.72)",
-              borderColor: "rgba(79, 70, 229, 0.28)",
-            },
+            fontWeight: 800,
+            color: "#64748b",
+            fontSize: 10.5,
+            textTransform: "uppercase",
+            letterSpacing: 1,
+            display: "block",
+            mb: 1.5,
+            textAlign: "left",
           }}
         >
-          <Stack direction="row" spacing={1.5} alignItems="center">
-            <Box
+          Chat Preferences
+        </Typography>
+
+        <Stack spacing={0.5}>
+          {/* Translate Row */}
+          <Box
+            sx={{
+              px: 1,
+              py: 1,
+              mx: -1,
+              borderRadius: 3,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 1.25,
+              transition: "background-color 0.2s ease",
+              "&:hover": {
+                bgcolor: "rgba(255, 255, 255, 0.65)",
+              },
+            }}
+          >
+            <Stack direction="row" spacing={1.5} alignItems="center" sx={{ minWidth: 0 }}>
+              <Box
+                sx={{
+                  width: 34,
+                  height: 34,
+                  borderRadius: "50%",
+                  bgcolor: "rgba(99, 102, 241, 0.12)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  color: "#6366f1",
+                  flexShrink: 0,
+                }}
+              >
+                <TranslateRoundedIcon sx={{ fontSize: 17 }} />
+              </Box>
+              <Box sx={{ textAlign: "left", minWidth: 0 }}>
+                <Typography
+                  variant="body2"
+                  sx={{
+                    fontWeight: 700,
+                    color: "#334155",
+                    fontSize: "13px",
+                    lineHeight: 1.3,
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  Translate To:
+                </Typography>
+                <Typography sx={{ fontSize: "11px", color: "#94a3b8", fontWeight: 500, lineHeight: 1.3 }}>
+                  Auto-translate messages
+                </Typography>
+              </Box>
+            </Stack>
+
+            <Select
+              value={targetLanguage}
+              onChange={(e) => onSelectLanguage(e.target.value)}
+              size="small"
+              variant="standard"
+              disableUnderline
               sx={{
-                width: 34,
-                height: 34,
-                borderRadius: "50%",
-                bgcolor: "rgba(99, 102, 241, 0.1)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                color: "#6366f1",
+                fontSize: "12px",
+                fontWeight: 700,
+                color: "#4f46e5",
+                bgcolor: "rgba(79, 70, 229, 0.08)",
+                border: "1px solid rgba(79, 70, 229, 0.16)",
+                borderRadius: "10px",
+                px: 1.15,
+                py: 0.2,
                 flexShrink: 0,
+                "& .MuiSelect-select": {
+                  py: "3px !important",
+                  pr: "20px !important",
+                  display: "flex",
+                  alignItems: "center",
+                },
+                "& .MuiSelect-icon": {
+                  color: "#4f46e5",
+                  fontSize: 17,
+                  right: 4,
+                },
               }}
             >
-              <WallpaperRoundedIcon sx={{ fontSize: 18 }} />
-            </Box>
-            <Box sx={{ textAlign: "left" }}>
-              <Typography
-                variant="body2"
-                sx={{ fontWeight: 600, color: "#334155", fontSize: "13.5px" }}
-              >
-                Chat Background
-              </Typography>
-              <Typography sx={{ fontSize: "11.5px", color: "#64748b" }}>
-                Customize chat wallpaper
-              </Typography>
-            </Box>
-          </Stack>
+              <MenuItem value="vi" sx={{ fontSize: "13px", fontWeight: 600 }}>Vietnamese</MenuItem>
+              <MenuItem value="en" sx={{ fontSize: "13px", fontWeight: 600 }}>English</MenuItem>
+              <MenuItem value="ja" sx={{ fontSize: "13px", fontWeight: 600 }}>Japanese</MenuItem>
+              <MenuItem value="ko" sx={{ fontSize: "13px", fontWeight: 600 }}>Korean</MenuItem>
+              <MenuItem value="zh" sx={{ fontSize: "13px", fontWeight: 600 }}>Chinese</MenuItem>
+              <MenuItem value="fr" sx={{ fontSize: "13px", fontWeight: 600 }}>French</MenuItem>
+              <MenuItem value="es" sx={{ fontSize: "13px", fontWeight: 600 }}>Spanish</MenuItem>
+            </Select>
+          </Box>
 
-          <ChevronRightRoundedIcon sx={{ color: "#64748b", fontSize: 20 }} />
-        </Paper>
-      )}
+          {/* Chat Background Picker Row */}
+          {onOpenBackgroundPicker && (
+            <>
+              <Divider sx={{ borderColor: "rgba(148, 163, 184, 0.14)" }} />
+              <Box
+                onClick={onOpenBackgroundPicker}
+                sx={{
+                  px: 1,
+                  py: 1,
+                  mx: -1,
+                  borderRadius: 3,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 1.25,
+                  cursor: "pointer",
+                  transition: "background-color 0.2s ease",
+                  "&:hover": {
+                    bgcolor: "rgba(255, 255, 255, 0.65)",
+                  },
+                }}
+              >
+                <Stack direction="row" spacing={1.5} alignItems="center" sx={{ minWidth: 0 }}>
+                  <Box
+                    sx={{
+                      width: 34,
+                      height: 34,
+                      borderRadius: "50%",
+                      bgcolor: "rgba(99, 102, 241, 0.12)",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      color: "#6366f1",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <WallpaperRoundedIcon sx={{ fontSize: 17 }} />
+                  </Box>
+                  <Box sx={{ textAlign: "left", minWidth: 0 }}>
+                    <Typography
+                      variant="body2"
+                      sx={{ fontWeight: 700, color: "#334155", fontSize: "13px", lineHeight: 1.3 }}
+                    >
+                      Chat Background
+                    </Typography>
+                    <Typography sx={{ fontSize: "11px", color: "#94a3b8", fontWeight: 500, lineHeight: 1.3 }}>
+                      Customize chat wallpaper
+                    </Typography>
+                  </Box>
+                </Stack>
+
+                <ChevronRightRoundedIcon sx={{ color: "#94a3b8", fontSize: 19, flexShrink: 0 }} />
+              </Box>
+            </>
+          )}
+        </Stack>
+      </Paper>
 
       {/* Mutual Groups Card */}
       <Paper

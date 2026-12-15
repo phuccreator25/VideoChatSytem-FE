@@ -278,12 +278,14 @@ export function FileRow({
                       ? "Unpin file"
                       : "Pin file"
                 }
+                describeChild
                 placement="top"
                 arrow
               >
                 <span>
                   <IconButton
                     size="small"
+                    aria-label={isPinned ? "Unpin file" : "Pin file"}
                     disabled={!isReady}
                     onClick={handlePin}
                     sx={{
@@ -358,12 +360,14 @@ export function FileRow({
                     ? "Download"
                     : "Available after upload"
                 }
+                describeChild
                 placement="top"
                 arrow
               >
                 <span>
                   <IconButton
                     size="small"
+                    aria-label="Download"
                     disabled={!isReady}
                     onClick={handleDownload}
                     sx={{

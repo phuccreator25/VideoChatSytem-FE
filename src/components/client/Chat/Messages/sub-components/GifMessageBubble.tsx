@@ -49,7 +49,7 @@ export function GifMessageBubble({
       onMouseLeave={onMouseLeave}
       sx={{
         position: "relative",
-        maxWidth: { xs: "90%", sm: "75%" },
+        maxWidth: { xs: "calc(100% - 42px)", sm: "75%" },
         mb: (msg.reactions?.length ?? 0) > 0 ? "18px" : 0,
       }}
     >

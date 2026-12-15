@@ -5,12 +5,15 @@ import type { ConversationUserInfo } from "../../../../types/chat/chat.conversat
 import { customScrollbarSx } from "../../../../utils/CustomScroll";
 import { useProfileDrawer } from "../../../../hooks/client/Chat/ProfileDrawer/ProfileDrawer.hook";
 import useDownloadFile from "../../../../helpers/client/downloadFile.helper";
-import { useSelector } from "react-redux";
-import type { RootState } from "../../../../redux/store";
+import { useDispatch, useSelector } from "react-redux";
+import type { AppDispatch, RootState } from "../../../../redux/store";
 import { ProfileHeader, ProfileTopBar } from "./sub-components/ProfileHeader";
 import { ProfileTabs } from "./sub-components/ProfileTabs";
 import { ProfileDialogs } from "./sub-components/ProfileDialogs";
 import { ReportModal } from "../Dialog/ReportModal";
+import { ConfirmRemoveFriendModal } from "../../SidePanelLayouts/Contact/ContactActionPopover/ModalConfirmRemove";
+import ContactApi from "../../../../api/client/Contact.api";
+import { updateContactRelation, updateInvitationId } from "../../../../redux/client/chat.redux";
 
 type ProfileDrawerProps = {
   isOpen: boolean;
@@ -23,7 +26,38 @@ export function ProfileDrawer({ isOpen, onClose, onOpenBackgroundPicker }: Profi
   const { ui, handlers, data } = useProfileDrawer();
   const { onHandleDownloadFile } = useDownloadFile();
 
+  const dispatch = useDispatch<AppDispatch>();
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
+  const [isRemoveFriendModalOpen, setIsRemoveFriendModalOpen] = useState(false);
+
+  const contactRelation = useSelector((state: RootState) => state.chat.contactRelation);
+  const isFriend = Boolean(ui.userData?.userId && contactRelation === "none");
+
+  const handleConfirmRemoveFriend = async () => {
+    try {
+      if (!ui.userData?.userId) return false;
+      const res = await ContactApi.onRemoveContact(ui.userData.userId);
+      if (res.status === 200 || res.status === 201) {
+        dispatch(
+          updateContactRelation({
+            userId: ui.userData.userId,
+            relation: "add",
+          })
+        );
+        dispatch(
+          updateInvitationId({
+            userId: ui.userData.userId,
+            invitationId: null,
+          })
+        );
+        return true;
+      }
+      return false;
+    } catch (error) {
+      console.error("Failed to remove friend:", error);
+      return false;
+    }
+  };
 
   const isBlocked = useSelector((state: RootState) =>
     Boolean(
@@ -99,6 +133,8 @@ export function ProfileDrawer({ isOpen, onClose, onOpenBackgroundPicker }: Profi
           targetLanguage={data.targetLanguage}
           onSelectLanguage={handlers.onSelectLanguage}
           onOpenReportModal={() => setIsReportModalOpen(true)}
+          isFriend={isFriend}
+          onOpenRemoveFriendModal={() => setIsRemoveFriendModalOpen(true)}
           onOpenBackgroundPicker={
             onOpenBackgroundPicker
               ? () => {
@@ -140,6 +176,23 @@ export function ProfileDrawer({ isOpen, onClose, onOpenBackgroundPicker }: Profi
         onDownloadFile={onHandleDownloadFile}
       />
 
+      {/* Remove Friend Confirm Modal */}
+      <ConfirmRemoveFriendModal
+        open={isRemoveFriendModalOpen}
+        onClose={() => setIsRemoveFriendModalOpen(false)}
+        onConfirm={handleConfirmRemoveFriend}
+        selectedContact={
+          ui.userData
+            ? {
+                userId: ui.userData.userId ?? "",
+                fullname: ui.userData.fullname ?? "",
+                nickname: ui.userData.nickname ?? undefined,
+                avatar: ui.userData.avatar ?? "",
+              }
+            : null
+        }
+      />
+
       {/* Report Account Modal */}
       {(isReportModalOpen) && (
         <ReportModal
@@ -165,3 +218,4 @@ export function ProfileDrawer({ isOpen, onClose, onOpenBackgroundPicker }: Profi
     </Box>
   );
 }
+  

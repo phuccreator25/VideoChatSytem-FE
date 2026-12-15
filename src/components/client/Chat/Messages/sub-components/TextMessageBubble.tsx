@@ -78,7 +78,7 @@ export function TextMessageBubble({
       sx={{
         position: "relative",
         width: hasLinkPreview ? "100%" : "auto",
-        maxWidth: { xs: "90%", sm: hasLinkPreview ? 420 : "75%" },
+        maxWidth: { xs: "calc(100% - 42px)", sm: hasLinkPreview ? 420 : "75%" },
       }}
     >
       <MessageActions msg={msg} isLeft={isLeft} {...actionHandlers} variant="text" />

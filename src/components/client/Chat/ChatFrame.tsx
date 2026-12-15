@@ -504,44 +504,38 @@ export default function ChatFrame() {
           )}
         </Box>
 
-        {ui.isSearchDrawerOpen && (
-          <Suspense fallback={null}>
-            <SearchDrawer
-              isOpen={ui.isSearchDrawerOpen}
-              onClose={handler.closeSearchDrawer}
-              results={data.messagesSearch}
-              keyword={data.searchKeyword}
-              currentIndex={data.currentSearchIndex}
-              onNavigate={handler.navigateToSearchResult}
-              otherUser={data.userData}
-              currentUserId={data.currentUserId}
-            />
-          </Suspense>
-        )}
+        <Suspense fallback={null}>
+          <SearchDrawer
+            isOpen={ui.isSearchDrawerOpen}
+            onClose={handler.closeSearchDrawer}
+            results={data.messagesSearch}
+            keyword={data.searchKeyword}
+            currentIndex={data.currentSearchIndex}
+            onNavigate={handler.navigateToSearchResult}
+            otherUser={data.userData}
+            currentUserId={data.currentUserId}
+          />
+        </Suspense>
 
-        {ui.isProfileDrawerOpen && (
-          <Suspense fallback={null}>
-            <ProfileDrawer
-              isOpen={ui.isProfileDrawerOpen}
-              onClose={handler.closeProfileDrawer}
-              userData={data.userData}
-              onOpenBackgroundPicker={handler.background.openBackgroundPicker}
-            />
-          </Suspense>
-        )}
+        <Suspense fallback={null}>
+          <ProfileDrawer
+            isOpen={ui.isProfileDrawerOpen}
+            onClose={handler.closeProfileDrawer}
+            userData={data.userData}
+            onOpenBackgroundPicker={handler.background.openBackgroundPicker}
+          />
+        </Suspense>
 
-        {ui.selection.isShareModalOpen && (
-          <Suspense fallback={null}>
-            <PopoverShare
-              open={ui.selection.isShareModalOpen}
-              onClose={() => handler.selection.setIsShareModalOpen(false)}
-              message={ui.selection.selectedMessages[0] ?? null}
-              messages={ui.selection.selectedMessages}
-              onShare={handler.onHandleShare}
-              onShareMultiple={handler.selection.handleShareSelected}
-            />
-          </Suspense>
-        )}
+        <Suspense fallback={null}>
+          <PopoverShare
+            open={ui.selection.isShareModalOpen}
+            onClose={() => handler.selection.setIsShareModalOpen(false)}
+            message={ui.selection.selectedMessages[0] ?? null}
+            messages={ui.selection.selectedMessages}
+            onShare={handler.onHandleShare}
+            onShareMultiple={handler.selection.handleShareSelected}
+          />
+        </Suspense>
       </Box>
 
       {ui.isDraggingOver && (

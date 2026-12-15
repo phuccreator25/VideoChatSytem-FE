@@ -31,7 +31,7 @@ export function FileGroupBubble({
 }) {
   return (
     <Box sx={{ display: "flex", justifyContent: isLeft ? "flex-start" : "flex-end", width: "100%", mb: 1.5 }}>
-      <Box sx={{ maxWidth: { xs: "92vw", sm: 420 }, minWidth: { xs: "60vw", sm: 320 }, width: "100%" }}>
+      <Box sx={{ maxWidth: { xs: "100%", sm: 420 }, minWidth: { xs: 0, sm: 320 }, width: "100%" }}>
         <Box
           sx={{
             borderRadius: "16px",

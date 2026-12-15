@@ -15,6 +15,7 @@ const ForgotPasswordPage = lazy(() => import("../../pages/client/Auth/ForgotPass
 const CheckEmailPage = lazy(() => import("../../pages/client/Auth/CheckEmail.page"));
 const ResetPasswordPage = lazy(() => import("../../pages/client/Auth/ResetPassword.page"));
 const ActiveSuccess = lazy(() => import("../../pages/client/Auth/ActiveSuccess.page"));
+const LandingPage = lazy(() => import("../../pages/client/Landing/Landing.page"));
 
 const CheckAuth = () => {
   const user = useSelector((state: RootState) => state.user.currentUser);
@@ -22,9 +23,9 @@ const CheckAuth = () => {
   return <Outlet />;
 };
 
-const HomeRedirect = () => {
+const HomeEntry = () => {
   const user = useSelector((state: RootState) => state.user.currentUser);
-  return <Navigate to={user ? "/chat" : "/login"} replace />;
+  return user ? <Navigate to="/chat" replace /> : <LandingPage />;
 };
 
 export default function ClientRoute() {
@@ -47,7 +48,8 @@ export default function ClientRoute() {
         </Route>
       </Route>
 
-      <Route path="/" element={<HomeRedirect />} />
+      <Route path="/welcome" element={<LandingPage />} />
+      <Route path="/" element={<HomeEntry />} />
     </Routes>
   );
 }
