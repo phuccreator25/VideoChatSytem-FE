@@ -25,8 +25,9 @@ import { setBlockStatus } from "../../../redux/client/block.redux";
 import { useTranslationMessage } from "./sub-hooks/useTranslateMessage";
 import { useMessageSelection } from "./sub-hooks/useMessageSelection";
 import { useChatBackground } from "./sub-hooks/useChatBackground";
+import type { pinMessages } from "../../../types/chat/chat.conversation.type";
 
-const EMPTY_PINNED_MESSAGES: string[] = [];
+const EMPTY_PINNED_MESSAGES: pinMessages[] = [];
 
 export function useChatFrame() {
   const { conversationId } = useParams();
