@@ -47,6 +47,9 @@ export const VideoCallMediaView = ({
   callType?: string;
 }) => {
   const isAudioCall = callType === "voice";
+  const hasRemoteVideoTrack = Boolean(
+    data.remoteStream && data.remoteStream.getVideoTracks().length > 0,
+  );
 
   return (
     <Box
@@ -85,12 +88,13 @@ export const VideoCallMediaView = ({
           }}
         />
       )}
-      {/* 2. Video nền làm mờ viền (Chỉ khi Video call) */}
-      {!isAudioCall && data.remoteStream && (!ui.isRemoteVideoMuted || ui.isRemoteScreenSharing) && (
+      {/* 2. Video nền làm mờ viền (Chỉ khi Video call và có video track) */}
+      {!isAudioCall && hasRemoteVideoTrack && (!ui.isRemoteVideoMuted || ui.isRemoteScreenSharing) && (
         <video
           autoPlay
           playsInline
           muted
+          controls={false}
           ref={(el) => {
             if (el && el.srcObject !== data.remoteStream) {
               el.srcObject = data.remoteStream;
@@ -109,12 +113,13 @@ export const VideoCallMediaView = ({
           }}
         />
       )}
-      {/* 3. Video chính hiển thị hình ảnh (Chỉ khi Video call) */}
-      {!isAudioCall && data.remoteStream && (!ui.isRemoteVideoMuted || ui.isRemoteScreenSharing) && (
+      {/* 3. Video chính hiển thị hình ảnh (Chỉ khi Video call và có video track) */}
+      {!isAudioCall && hasRemoteVideoTrack && (!ui.isRemoteVideoMuted || ui.isRemoteScreenSharing) && (
         <video
           autoPlay
           playsInline
           muted
+          controls={false}
           ref={(el) => {
             if (el && el.srcObject !== data.remoteStream) {
               el.srcObject = data.remoteStream;

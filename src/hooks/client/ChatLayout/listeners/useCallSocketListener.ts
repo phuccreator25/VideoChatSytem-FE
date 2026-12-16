@@ -14,15 +14,21 @@ import {
 } from "../../../../redux/client/call.redux";
 import {
   bindAcceptCall,
+  bindCallCandidate,
   bindCallEnd,
   bindCallInitiated,
   bindCallOfferSuccess,
   emitCheckCallStatus,
   unbindAcceptCall,
+  unbindCallCandidate,
   unbindCallEnd,
   unbindCallInitiated,
   unbindCallOfferSuccess,
 } from "../../../../socket/client/callSocket.socket";
+import {
+  clearPendingIceCandidates,
+  pushPendingIceCandidate,
+} from "../../../../helpers/client/iceCandidateBuffer.helper";
 import { getSocket } from "../../../../socket/socket";
 import type { CallEndPayload } from "../../../../types/call/call.type";
 import type { CallOfferSuccessPayload } from "../../../../types/call/callSocket.type";
@@ -88,6 +94,17 @@ export default function useCallSocketListener(currentUserId: string) {
         dispatch(closeIncomingCall());
         dispatch(clearCallId());
         dispatch(closeCallModal());
+        clearPendingIceCandidates();
+      }
+    };
+
+    const handleBufferedCandidate = (payload: {
+      candidate: RTCIceCandidateInit;
+      conversationId: string;
+    }) => {
+      // Chỉ buffer khi VideoCallModal chưa mở (đang đổ chuông)
+      if (!isCallModalOpenRef.current && payload?.conversationId && payload?.candidate) {
+        pushPendingIceCandidate(payload.conversationId, payload.candidate);
       }
     };
 
@@ -110,6 +127,7 @@ export default function useCallSocketListener(currentUserId: string) {
     bindCallInitiated(handleCallInitiatedEvent);
     bindAcceptCall(handleAcceptCallEvent);
     bindCallEnd(handleCallEndEvent);
+    bindCallCandidate(handleBufferedCandidate);
 
     return () => {
       socket.off("connect", handleSocketReconnect);
@@ -117,6 +135,7 @@ export default function useCallSocketListener(currentUserId: string) {
       unbindCallInitiated(handleCallInitiatedEvent);
       unbindAcceptCall(handleAcceptCallEvent);
       unbindCallEnd(handleCallEndEvent);
+      unbindCallCandidate(handleBufferedCandidate);
     };
   }, [dispatch, currentUserId, enqueueSnackbar]);
 

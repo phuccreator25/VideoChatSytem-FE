@@ -169,6 +169,16 @@ export const useMediaStream = () => {
     setIsVideoStopped(false);
   };
 
+  // Đồng bộ srcObject khi localVideoRef mount sau openUserMedia
+  useEffect(() => {
+    if (localVideoRef.current && localVideoRef.current.srcObject !== localStream) {
+      localVideoRef.current.srcObject = localStream;
+      if (localStream) {
+        localVideoRef.current.play().catch(() => {});
+      }
+    }
+  }, [localStream]);
+
   // Tự động giải phóng toàn bộ Camera & Micro khi unmount
   useEffect(() => {
     return () => {

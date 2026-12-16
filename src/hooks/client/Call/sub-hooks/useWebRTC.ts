@@ -9,6 +9,7 @@ import {
   emitIceCandidate,
 } from "../../../../socket/client/callSocket.socket";
 import type { incomingType } from "../../../../types/call/call.type";
+import { consumePendingIceCandidates } from "../../../../helpers/client/iceCandidateBuffer.helper";
 
 type typeMakeCall = {
   localStream: MediaStream | null;
@@ -38,9 +39,35 @@ export const useWebRTC = (options?: { onConnectionFailed?: () => void }) => {
   >(null);
 
   const remoteVideoRef = useRef<HTMLVideoElement | null>(null);
+  const remoteStreamRef = useRef<MediaStream | null>(null);
   const peerConnectionRef = useRef<RTCPeerConnection | null>(null);
   const iceCandidateQueueRef = useRef<RTCIceCandidateInit[]>([]);
   const optionsRef = useRef(options); // Đảm bảo luôn lấy dữ liệu mới nhất tránh khi re-render rồi vẫn bị data cũ
+
+  const handleIncomingTrack = (event: RTCTrackEvent) => {
+    console.log("ontrack nhận track:", event.track.kind);
+
+    if (!remoteStreamRef.current) {
+      remoteStreamRef.current = new MediaStream();
+    }
+
+    const existingIds = new Set(
+      remoteStreamRef.current.getTracks().map((t) => t.id),
+    );
+    if (event.track && !existingIds.has(event.track.id)) {
+      remoteStreamRef.current.addTrack(event.track);
+    }
+
+    const updatedStream = new MediaStream(remoteStreamRef.current.getTracks());
+    setRemoteStream(updatedStream);
+
+    if (remoteVideoRef.current) {
+      remoteVideoRef.current.srcObject = updatedStream;
+      remoteVideoRef.current
+        .play()
+        .catch((err) => console.warn("Chờ luồng dữ liệu ổn định:", err));
+    }
+  };
 
   useEffect(() => {
     optionsRef.current = options;
@@ -95,8 +122,8 @@ export const useWebRTC = (options?: { onConnectionFailed?: () => void }) => {
       return;
     }
 
-    if (!conversationId || !activeStream) {
-      console.error("❌ Missing conversationId or activeStream");
+    if (!conversationId) {
+      console.error("❌ Missing conversationId");
       return;
     }
 
@@ -118,35 +145,18 @@ export const useWebRTC = (options?: { onConnectionFailed?: () => void }) => {
       const pc = new RTCPeerConnection(configuration);
       peerConnectionRef.current = pc;
 
-      activeStream.getTracks().forEach((track) => {
-        pc.addTrack(track, activeStream);
-      });
-
-      pc.ontrack = (event) => {
-        console.log("ontrack nhận track:", event.track.kind);
-
-        if (event.streams && event.streams[0]) {
-          const incomingStream = event.streams[0];
-          setRemoteStream(incomingStream);
-
-          if (remoteVideoRef.current) {
-            remoteVideoRef.current.srcObject = incomingStream;
-
-            remoteVideoRef.current.onloadedmetadata = () => {
-              remoteVideoRef.current
-                ?.play()
-                .then(() =>
-                  console.log(
-                    "🔥 Phát stream trực tiếp từ ontrack thành công!",
-                  ),
-                )
-                .catch((err) =>
-                  console.warn("Chờ luồng dữ liệu ổn định:", err),
-                );
-            };
-          }
+      if (activeStream && activeStream.getTracks().length > 0) {
+        activeStream.getTracks().forEach((track) => {
+          pc.addTrack(track, activeStream);
+        });
+      } else {
+        pc.addTransceiver("audio", { direction: "recvonly" });
+        if ((callType || "video") === "video") {
+          pc.addTransceiver("video", { direction: "recvonly" });
         }
-      };
+      }
+
+      pc.ontrack = handleIncomingTrack;
 
       pc.onicecandidate = (event) => {
         if (event.candidate) {
@@ -250,33 +260,16 @@ export const useWebRTC = (options?: { onConnectionFailed?: () => void }) => {
       });
       peerConnectionRef.current = pc;
 
-      stream?.getTracks().forEach((track) => pc.addTrack(track, stream));
-
-      pc.ontrack = (event) => {
-        console.log("ontrack nhận track:", event.track.kind);
-
-        if (event.streams && event.streams[0]) {
-          const incomingStream = event.streams[0];
-          setRemoteStream(incomingStream);
-
-          if (remoteVideoRef.current) {
-            remoteVideoRef.current.srcObject = incomingStream;
-
-            remoteVideoRef.current.onloadedmetadata = () => {
-              remoteVideoRef.current
-                ?.play()
-                .then(() =>
-                  console.log(
-                    "🔥 Phát stream trực tiếp từ ontrack thành công!",
-                  ),
-                )
-                .catch((err) =>
-                  console.warn("Chờ luồng dữ liệu ổn định:", err),
-                );
-            };
-          }
+      if (stream && stream.getTracks().length > 0) {
+        stream.getTracks().forEach((track) => pc.addTrack(track, stream));
+      } else {
+        pc.addTransceiver("audio", { direction: "recvonly" });
+        if (incomingCall.type === "video") {
+          pc.addTransceiver("video", { direction: "recvonly" });
         }
-      };
+      }
+
+      pc.ontrack = handleIncomingTrack;
 
       const activeConversationId =
         incomingCall.conversationId || conversationId || "";
@@ -355,6 +348,11 @@ export const useWebRTC = (options?: { onConnectionFailed?: () => void }) => {
 
       await pc.setRemoteDescription(remoteDesc);
 
+      const buffered = consumePendingIceCandidates(activeConversationId);
+      if (buffered.length > 0) {
+        iceCandidateQueueRef.current.push(...buffered);
+      }
+
       setIsRemoteDescSet(true);
       await flushQueuedCandidates();
 
@@ -376,6 +374,7 @@ export const useWebRTC = (options?: { onConnectionFailed?: () => void }) => {
       peerConnectionRef.current = null;
     }
     iceCandidateQueueRef.current = [];
+    remoteStreamRef.current = null;
     setRemoteStream(null);
     setIsRinging(false);
     setIsRemoteVideoMuted(false);
