@@ -131,14 +131,14 @@ export function ProfileTabs({
               gap: 1.25,
             }}
           >
-            {shareMedia.map((photo) => {
+            {shareMedia.map((photo, index) => {
               const isVideo =
                 photo.mimeType?.startsWith("video/") ||
                 photo.resourceType === "video";
 
               return (
                 <Box
-                  key={photo.messageId}
+                  key={`${photo.messageId}-${photo.fileUrl || index}`}
                   onClick={() => onSelectMedia(photo)}
                   sx={{
                     position: "relative",
@@ -219,11 +219,11 @@ export function ProfileTabs({
           <EmptyStateMessage text="No shared files yet" />
         ) : (
           <Stack spacing={1.25}>
-            {shareFiles.map((file) => {
+            {shareFiles.map((file, index) => {
               const meta = getFileVisualMeta(file.fileName, file.mimeType);
               return (
                 <Paper
-                  key={file.messageId}
+                  key={`${file.messageId}-${file.fileUrl || index}`}
                   elevation={0}
                   sx={{
                     p: 1.5,

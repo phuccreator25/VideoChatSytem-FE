@@ -26,6 +26,8 @@ import { useTranslationMessage } from "./sub-hooks/useTranslateMessage";
 import { useMessageSelection } from "./sub-hooks/useMessageSelection";
 import { useChatBackground } from "./sub-hooks/useChatBackground";
 
+const EMPTY_PINNED_MESSAGES: string[] = [];
+
 export function useChatFrame() {
   const { conversationId } = useParams();
   const currentUser = useSelector((state: RootState) => state.user.currentUser);
@@ -54,10 +56,11 @@ export function useChatFrame() {
   );
 
   const pinMessages = useSelector((state: RootState) => {
-    if (!conversationId) return [];
+    if (!conversationId) return EMPTY_PINNED_MESSAGES;
 
     return (
-      state.conversation.pinnedMessageIdsByConversation[conversationId] || []
+      state.conversation.pinnedMessageIdsByConversation[conversationId] ||
+      EMPTY_PINNED_MESSAGES
     );
   });
 

@@ -10,9 +10,11 @@ import { compressImageHelper } from "../../../../helpers/compressImage.helper";
 import type {
   BackgroundPresetItem,
   ConversationBackground,
+  UploadedBackgroundItem,
 } from "../../../../types/chat/chatBackground.type";
 import { ALLOWED_BG_MIME, MAX_BG_FILE_SIZE, MAX_UPLOADED_BACKGROUNDS } from "../../../../data/backgroundPreview.helper";
 
+const EMPTY_UPLOADED_BACKGROUNDS: UploadedBackgroundItem[] = [];
 
 export function useChatBackground(conversationId?: string) {
   const dispatch = useDispatch<AppDispatch>();
@@ -25,8 +27,9 @@ export function useChatBackground(conversationId?: string) {
 
   const uploadedBackgrounds = useSelector((state: RootState) =>
     conversationId
-      ? state.conversation.uploadedBackgroundsByConversation[conversationId] || []
-      : []
+      ? state.conversation.uploadedBackgroundsByConversation[conversationId] ||
+        EMPTY_UPLOADED_BACKGROUNDS
+      : EMPTY_UPLOADED_BACKGROUNDS
   );
 
   const [allPresets, setAllPresets] = useState<BackgroundPresetItem[]>([]);
