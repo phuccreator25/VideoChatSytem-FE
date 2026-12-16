@@ -1,7 +1,7 @@
 import axios from 'axios'
 import { enqueueSnackbar } from 'notistack'
 import { CONFIG } from './appConfig'
-import authApi from '../api/client/Auth.api'
+import { refreshAuthToken } from '../helpers/client/refreshAuthToken.helper'
 import { clearCurrentUser } from '../redux/client/auth.redux'
 import { store, persistor } from '../redux/store'
 import { connectSocket } from '../socket/socket'
@@ -79,7 +79,7 @@ axiosInterceptor.interceptors.response.use(
     isRefreshing = true
 
     try {
-      await authApi.onRefreshToken()
+      await refreshAuthToken()
       connectSocket() // Kết nối lại socket sau khi refresh token thành công
       processQueue()
       return axiosInterceptor(originalRequest)

@@ -1,10 +1,13 @@
 import { io, Socket } from "socket.io-client";
 import { CONFIG } from "../config/appConfig";
+import { refreshAuthToken } from "../helpers/client/refreshAuthToken.helper";
+import { clearCurrentUser } from "../redux/client/auth.redux";
+import { persistor, store } from "../redux/store";
 
 const BASE_URL = CONFIG.API_HOST.replace(/\/api$/, "");
 
 let socketInstance: Socket | null = null;
-let isRefreshingSocketAuth = false;
+let isHandlingAuthError = false;
 let lastSocketRefreshAttempt = 0;
 
 export const getSocket = () => {
@@ -22,25 +25,31 @@ export const getSocket = () => {
         ?.toLowerCase()
         .includes("authentication error");
 
-      if (
-        isAuthError &&
-        !isRefreshingSocketAuth &&
-        Date.now() - lastSocketRefreshAttempt > 5000
-      ) {
-        isRefreshingSocketAuth = true;
-        lastSocketRefreshAttempt = Date.now();
+      if (!isAuthError || isHandlingAuthError) {
+        return;
+      }
 
-        try {
-          const { default: authApi } = await import("../api/client/Auth.api");
-          await authApi.onRefreshToken();
-          if (socketInstance && !socketInstance.connected) {
-            socketInstance.connect();
-          }
-        } catch (refreshError) {
-          console.error("Socket token refresh failed:", refreshError);
-        } finally {
-          isRefreshingSocketAuth = false;
+      // Ngắt tạm để Socket.IO không tự reconnect liên tục bằng cookie cũ trong lúc đang refresh
+      socketInstance?.disconnect();
+
+      if (Date.now() - lastSocketRefreshAttempt < 3000) {
+        return;
+      }
+
+      isHandlingAuthError = true;
+      lastSocketRefreshAttempt = Date.now();
+
+      try {
+        await refreshAuthToken();
+        if (socketInstance && !socketInstance.connected) {
+          socketInstance.connect();
         }
+      } catch (refreshError) {
+        console.error("Socket token refresh failed:", refreshError);
+        store.dispatch(clearCurrentUser());
+        await persistor.purge();
+      } finally {
+        isHandlingAuthError = false;
       }
     });
   }
@@ -63,6 +72,6 @@ export const disconnectSocket = () => {
 
   socketInstance.disconnect();
   socketInstance = null;
-  isRefreshingSocketAuth = false;
+  isHandlingAuthError = false;
   lastSocketRefreshAttempt = 0;
 };
