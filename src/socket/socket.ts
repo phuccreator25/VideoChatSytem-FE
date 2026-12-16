@@ -9,14 +9,53 @@ const BASE_URL = CONFIG.API_HOST.replace(/\/api$/, "");
 let socketInstance: Socket | null = null;
 let isHandlingAuthError = false;
 let lastSocketRefreshAttempt = 0;
+let lifecycleListenersBound = false;
+
+const reconnectIfNeeded = () => {
+  if (!socketInstance || isHandlingAuthError) return;
+  if (!socketInstance.connected) {
+    socketInstance.connect();
+  }
+};
+
+const handleVisibilityChange = () => {
+  if (document.visibilityState === "visible") {
+    reconnectIfNeeded();
+  }
+};
+
+const handleOnline = () => {
+  reconnectIfNeeded();
+};
+
+const bindMobileLifecycleListeners = () => {
+  if (lifecycleListenersBound || typeof window === "undefined") return;
+  document.addEventListener("visibilitychange", handleVisibilityChange);
+  window.addEventListener("online", handleOnline);
+  lifecycleListenersBound = true;
+};
+
+const unbindMobileLifecycleListeners = () => {
+  if (!lifecycleListenersBound || typeof window === "undefined") return;
+  document.removeEventListener("visibilitychange", handleVisibilityChange);
+  window.removeEventListener("online", handleOnline);
+  lifecycleListenersBound = false;
+};
 
 export const getSocket = () => {
   if (!socketInstance) {
     socketInstance = io(BASE_URL, {
       withCredentials: true,
       autoConnect: false,
-      transports: ["websocket"],
+      transports: ["polling", "websocket"],
+      reconnection: true,
+      reconnectionAttempts: Infinity,
+      reconnectionDelay: 1000,
+      reconnectionDelayMax: 5000,
+      timeout: 15000,
     });
+
+    bindMobileLifecycleListeners();
 
     socketInstance.on("connect_error", async (err) => {
       console.error("Socket connect_error:", err.message);
@@ -68,6 +107,7 @@ export const connectSocket = () => {
 };
 
 export const disconnectSocket = () => {
+  unbindMobileLifecycleListeners();
   if (!socketInstance) return;
 
   socketInstance.disconnect();
