@@ -149,7 +149,6 @@ function useAuth() {
       }
 
       setLoading(true);
-      console.log(token, payload);
 
       const res = await authApi.onResetPassword(token, payload);
 

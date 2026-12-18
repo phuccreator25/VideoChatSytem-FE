@@ -90,6 +90,7 @@ export function useCallSpeechToText() {
 
       let sessionStartedAt = 0;
       let fastFailCount = 0;
+      let lastError: string | null = null;
 
       const stopListeningPermanently = (reason: string) => {
         console.error(`Speech recognition stopped permanently: ${reason}`);
@@ -110,6 +111,8 @@ export function useCallSpeechToText() {
         recognition.lang = "vi-VN"; // ngôn ngữ
 
         recognition.onresult = (event: any) => {
+          lastError = null;
+          fastFailCount = 0;
           const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
           for (let i = event.resultIndex; i < event.results.length; ++i) {
@@ -124,12 +127,14 @@ export function useCallSpeechToText() {
         };
 
         recognition.onerror = (err) => {
+          lastError = err.error;
           if (PERMANENT_ERRORS.has(err.error)) {
             console.error("Speech Recognition permanent error:", err.error);
             stopListeningPermanently(`permanent error: ${err.error}`);
             return;
           }
           if (RETRYABLE_ERRORS.has(err.error)) {
+            console.warn("Speech Recognition retryable error:", err.error);
             return;
           }
           console.error("Speech Recognition Error:", err);
@@ -139,14 +144,23 @@ export function useCallSpeechToText() {
           if (!recognitionRef.current) return;
 
           const endTimeDuration = Date.now() - sessionStartedAt;
-          fastFailCount = endTimeDuration < FAST_FAIL_THRESHOLD_MS ? fastFailCount + 1 : 0;
+          const isFailure =
+            endTimeDuration < FAST_FAIL_THRESHOLD_MS ||
+            lastError === "aborted" ||
+            lastError === "network";
+          const failedReason = lastError;
+          lastError = null;
+
+          fastFailCount = isFailure ? fastFailCount + 1 : 0;
 
           if (fastFailCount >= MAX_FAST_FAILS) {
             stopListeningPermanently(
-              `${fastFailCount} lần restart thất bại liên tiếp (<${FAST_FAIL_THRESHOLD_MS}ms)`
+              `${fastFailCount} lần restart thất bại liên tiếp${failedReason ? ` (${failedReason})` : ` (<${FAST_FAIL_THRESHOLD_MS}ms)`}`
             );
             return;
           }
+
+          const delayMs = isFailure ? 1000 : RESTART_DEBOUNCE_MS;
 
           restartTimeoutRef.current = setTimeout(() => {
             restartTimeoutRef.current = null;
@@ -162,7 +176,7 @@ export function useCallSpeechToText() {
               recognitionRef.current = null;
               setIsListening(false);
             }
-          }, RESTART_DEBOUNCE_MS);
+          }, delayMs);
         };
 
         return recognition;

@@ -11,7 +11,7 @@ let isHandlingAuthError = false;
 let lastSocketRefreshAttempt = 0;
 let lifecycleListenersBound = false;
 
-const reconnectIfNeeded = () => {
+export const reconnectIfNeeded = () => {
   if (!socketInstance || isHandlingAuthError) return;
   if (!socketInstance.connected) {
     socketInstance.connect();
@@ -68,12 +68,12 @@ export const getSocket = () => {
         return;
       }
 
-      // Ngắt tạm để Socket.IO không tự reconnect liên tục bằng cookie cũ trong lúc đang refresh
-      socketInstance?.disconnect();
-
       if (Date.now() - lastSocketRefreshAttempt < 3000) {
         return;
       }
+
+      // Ngắt tạm để Socket.IO không tự reconnect liên tục bằng cookie cũ trong lúc đang refresh
+      socketInstance?.disconnect();
 
       isHandlingAuthError = true;
       lastSocketRefreshAttempt = Date.now();

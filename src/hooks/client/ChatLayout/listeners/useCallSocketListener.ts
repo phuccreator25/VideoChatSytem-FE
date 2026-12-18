@@ -103,7 +103,7 @@ export default function useCallSocketListener(currentUserId: string) {
       conversationId: string;
     }) => {
       // Chỉ buffer khi VideoCallModal chưa mở (đang đổ chuông)
-      if (!isCallModalOpenRef.current && payload?.conversationId && payload?.candidate) {
+      if (!isCallModalOpenRef.current && payload?.conversationId && payload?.candidate) { // Callee
         pushPendingIceCandidate(payload.conversationId, payload.candidate);
       }
     };

@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
 import DialogActions from "@mui/material/DialogActions";
@@ -52,6 +52,18 @@ export function AccountReport({
   const [evidenceImages, setEvidenceImages] = useState<typeVidenceImageItem[]>([]);
   const [uploadSessionId, setUploadSessionId] = useState<string | undefined>();
   const [uploadingCount, setUploadingCount] = useState<number>(0);
+  const evidenceImagesRef = useRef(evidenceImages);
+  useEffect(() => {
+    evidenceImagesRef.current = evidenceImages;
+  }, [evidenceImages]);
+
+  useEffect(() => {
+    return () => {
+      evidenceImagesRef.current.forEach((item) => {
+        if (item.url) URL.revokeObjectURL(item.url);
+      });
+    };
+  }, []);
 
   const isUploading = uploadingCount > 0;
   const fileInputRef = useRef<HTMLInputElement | null>(null);

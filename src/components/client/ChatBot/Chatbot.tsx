@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Drawer,
   Box,
@@ -20,6 +20,7 @@ import ContentCopyRoundedIcon from '@mui/icons-material/ContentCopyRounded';
 import SmartToyOutlinedIcon from '@mui/icons-material/SmartToyOutlined';
 import PersonRoundedIcon from '@mui/icons-material/PersonRounded';
 import TagRoundedIcon from '@mui/icons-material/TagRounded';
+import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
 import { useChatbot } from '../../../hooks/client/Chatbot/chatbot.hook';
 
 export type ChatbotProps = {
@@ -102,7 +103,17 @@ function FormattedMarkdownMessage({ text }: { text: string }) {
                   boxShadow: '0 0 8px #aa3bff',
                 }}
               />
-              <Typography variant="body2" sx={{ lineHeight: 1.65, fontSize: '0.88rem', color: '#f3f4f6', flex: 1 }}>
+              <Typography
+                variant="body2"
+                sx={{
+                  lineHeight: 1.65,
+                  fontSize: { xs: '0.84rem', sm: '0.88rem' },
+                  color: '#f3f4f6',
+                  flex: 1,
+                  minWidth: 0,
+                  overflowWrap: 'anywhere',
+                }}
+              >
                 {parts}
               </Typography>
             </Box>
@@ -110,7 +121,16 @@ function FormattedMarkdownMessage({ text }: { text: string }) {
         }
 
         return (
-          <Typography key={lineIdx} variant="body2" sx={{ lineHeight: 1.65, fontSize: '0.88rem', color: '#f3f4f6' }}>
+          <Typography
+            key={lineIdx}
+            variant="body2"
+            sx={{
+              lineHeight: 1.65,
+              fontSize: { xs: '0.84rem', sm: '0.88rem' },
+              color: '#f3f4f6',
+              overflowWrap: 'anywhere',
+            }}
+          >
             {parts}
           </Typography>
         );
@@ -121,7 +141,20 @@ function FormattedMarkdownMessage({ text }: { text: string }) {
 
 export default function Chatbot() {
   const { ui, data, handlers } = useChatbot();
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+
+  const handleCopyMessage = async (id: string, text: string) => {
+    try {
+      await navigator.clipboard?.writeText(text);
+      setCopiedId(id);
+      window.setTimeout(() => {
+        setCopiedId((prev) => (prev === id ? null : prev));
+      }, 1500);
+    } catch {
+      // Clipboard API may be unavailable in restricted contexts.
+    }
+  };
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -143,7 +176,7 @@ export default function Chatbot() {
             sx={{
               position: 'fixed',
               top: ui.topPos,
-              right: 12,
+              right: { xs: 10, sm: 12 },
               zIndex: 1250,
               bgcolor: 'rgba(170, 59, 255, 0.9)',
               color: '#ffffff',
@@ -164,7 +197,7 @@ export default function Chatbot() {
           sx={{
             position: 'fixed',
             top: ui.topPos,
-            right: 28,
+            right: { xs: 14, sm: 24, md: 28 },
             zIndex: 1250,
             touchAction: 'none',
             '&:hover .hide-btn': { opacity: 1, transform: 'scale(1)' },
@@ -190,8 +223,8 @@ export default function Chatbot() {
                 color: '#9ca3af',
                 border: '1px solid rgba(255,255,255,0.2)',
                 boxShadow: '0 2px 8px rgba(0,0,0,0.5)',
-                opacity: 0,
-                transform: 'scale(0.6)',
+                opacity: { xs: 0.9, md: 0 },
+                transform: { xs: 'scale(1)', md: 'scale(0.6)' },
                 transition: 'all 0.2s ease-in-out',
                 '&:hover': { bgcolor: '#ef4444', color: '#fff' },
               }}
@@ -206,8 +239,8 @@ export default function Chatbot() {
               onClick={handlers.handleFabClick}
               aria-label="open-ai-chatbot"
               sx={{
-                width: 52,
-                height: 52,
+                width: { xs: 46, sm: 52 },
+                height: { xs: 46, sm: 52 },
                 cursor: ui.isDragging ? 'grabbing' : 'grab',
                 background: 'linear-gradient(135deg, #aa3bff 0%, #7c3aed 50%, #4f46e5 100%)',
                 color: '#ffffff',
@@ -277,11 +310,12 @@ export default function Chatbot() {
         }}
         PaperProps={{
           sx: {
-            width: { xs: '100%', sm: 420, md: 450 },
+            width: { xs: '100vw', sm: 420, md: 450 },
+            maxWidth: '100vw',
             height: '100dvh',
             bgcolor: '#14151c',
             color: '#f3f4f6',
-            borderLeft: '1px solid rgba(255, 255, 255, 0.08)',
+            borderLeft: { xs: 'none', sm: '1px solid rgba(255, 255, 255, 0.08)' },
             boxShadow: '-12px 0 40px rgba(0, 0, 0, 0.65)',
             display: 'flex',
             flexDirection: 'column',
@@ -292,12 +326,14 @@ export default function Chatbot() {
         {/* HEADER SECTION */}
         <Box
           sx={{
-            p: 2.5,
+            p: { xs: 1.5, sm: 2.5 },
             bgcolor: '#1a1b24',
             borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
+            gap: 1,
+            flexShrink: 0,
             position: 'relative',
             '&::after': {
               content: '""',
@@ -310,28 +346,37 @@ export default function Chatbot() {
             },
           }}
         >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1.25, sm: 1.5 }, minWidth: 0, flex: 1 }}>
             <Avatar
               sx={{
-                width: 42,
-                height: 42,
+                width: { xs: 36, sm: 42 },
+                height: { xs: 36, sm: 42 },
+                flexShrink: 0,
                 background: 'linear-gradient(135deg, #aa3bff 0%, #6366f1 100%)',
                 boxShadow: '0 0 16px rgba(170, 59, 255, 0.5)',
               }}
             >
-              <AutoAwesomeRoundedIcon sx={{ color: '#fff', fontSize: 22 }} />
+              <AutoAwesomeRoundedIcon sx={{ color: '#fff', fontSize: { xs: 19, sm: 22 } }} />
             </Avatar>
-            <Box>
-              <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#f3f4f6', lineHeight: 1.2 }}>
+            <Box sx={{ minWidth: 0 }}>
+              <Typography
+                variant="subtitle1"
+                noWrap
+                sx={{ fontWeight: 700, color: '#f3f4f6', lineHeight: 1.2, fontSize: { xs: '0.95rem', sm: '1rem' } }}
+              >
                 AI Call Assistant
               </Typography>
-              <Typography variant="caption" sx={{ color: '#9ca3af', fontSize: '0.75rem' }}>
+              <Typography
+                variant="caption"
+                noWrap
+                sx={{ color: '#9ca3af', fontSize: { xs: '0.7rem', sm: '0.75rem' }, display: 'block' }}
+              >
                 Smart call search & intelligent summary
               </Typography>
             </Box>
           </Box>
 
-          <Stack direction="row" spacing={0.5}>
+          <Stack direction="row" spacing={0.5} sx={{ flexShrink: 0 }}>
             <Tooltip title="Clear chat history">
               <IconButton onClick={handlers.handleClearHistory} size="small" sx={{ color: '#9ca3af', '&:hover': { color: '#ef4444' } }}>
                 <DeleteOutlineRoundedIcon fontSize="small" />
@@ -350,11 +395,12 @@ export default function Chatbot() {
         <Box
           sx={{
             flexGrow: 1,
+            minHeight: 0,
             overflowY: 'auto',
-            p: 2.5,
+            p: { xs: 1.5, sm: 2.5 },
             display: 'flex',
             flexDirection: 'column',
-            gap: 2,
+            gap: { xs: 1.5, sm: 2 },
             bgcolor: '#14151c',
             '&::-webkit-scrollbar': { width: '6px' },
             '&::-webkit-scrollbar-thumb': { bgcolor: 'rgba(255, 255, 255, 0.1)', borderRadius: '3px' },
@@ -395,13 +441,15 @@ export default function Chatbot() {
               <Paper
                 elevation={0}
                 sx={{
-                  maxWidth: '90%',
-                  p: 2,
+                  maxWidth: { xs: '92%', sm: '88%' },
+                  p: { xs: 1.5, sm: 2 },
                   borderRadius: msg.sender === 'user' ? '16px 4px 16px 16px' : '4px 16px 16px 16px',
                   bgcolor: msg.sender === 'user' ? '#6366f1' : '#1e202c',
                   color: '#ffffff',
                   border: msg.sender === 'user' ? 'none' : '1px solid rgba(255, 255, 255, 0.08)',
                   boxShadow: msg.sender === 'user' ? '0 4px 14px rgba(99, 102, 241, 0.3)' : '0 4px 16px rgba(0,0,0,0.3)',
+                  wordBreak: 'break-word',
+                  overflowWrap: 'anywhere',
                 }}
               >
                 <FormattedMarkdownMessage text={msg.text} />
@@ -454,9 +502,21 @@ export default function Chatbot() {
                 {/* Copy Text Action */}
                 {msg.sender === 'ai' && (
                   <Stack direction="row" justifyContent="flex-end" sx={{ mt: 1 }}>
-                    <Tooltip title="Copy message">
-                      <IconButton size="small" sx={{ color: '#6b7280', p: 0.3, '&:hover': { color: '#c084fc' } }}>
-                        <ContentCopyRoundedIcon sx={{ fontSize: 14 }} />
+                    <Tooltip title={copiedId === msg.id ? 'Copied' : 'Copy message'}>
+                      <IconButton
+                        size="small"
+                        onClick={() => handleCopyMessage(msg.id, msg.text)}
+                        sx={{
+                          color: copiedId === msg.id ? '#34d399' : '#6b7280',
+                          p: { xs: 0.6, sm: 0.3 },
+                          '&:hover': { color: '#c084fc' },
+                        }}
+                      >
+                        {copiedId === msg.id ? (
+                          <CheckRoundedIcon sx={{ fontSize: 14 }} />
+                        ) : (
+                          <ContentCopyRoundedIcon sx={{ fontSize: 14 }} />
+                        )}
                       </IconButton>
                     </Tooltip>
                   </Stack>
@@ -471,7 +531,10 @@ export default function Chatbot() {
         {/* INPUT FOOTER SECTION */}
         <Box
           sx={{
-            p: 2,
+            px: { xs: 1.5, sm: 2 },
+            pt: { xs: 1.25, sm: 2 },
+            pb: { xs: 'calc(12px + env(safe-area-inset-bottom))', sm: 2 },
+            flexShrink: 0,
             bgcolor: '#1a1b24',
             borderTop: '1px solid rgba(255, 255, 255, 0.08)',
           }}
@@ -479,11 +542,11 @@ export default function Chatbot() {
           <Box
             sx={{
               display: 'flex',
-              alignItems: 'center',
+              alignItems: 'flex-end',
               bgcolor: '#14151c',
               borderRadius: 3,
               border: '1px solid rgba(255, 255, 255, 0.12)',
-              px: 1.5,
+              px: { xs: 1.25, sm: 1.5 },
               py: 0.5,
               transition: 'border-color 0.2s',
               '&:focus-within': {
@@ -494,6 +557,8 @@ export default function Chatbot() {
           >
             <TextField
               fullWidth
+              multiline
+              maxRows={4}
               placeholder="Ask a question about call data..."
               variant="standard"
               value={data.question}
@@ -508,7 +573,7 @@ export default function Chatbot() {
                 disableUnderline: true,
                 sx: {
                   color: '#ffffff',
-                  fontSize: '0.88rem',
+                  fontSize: { xs: '0.86rem', sm: '0.88rem' },
                   py: 0.5,
                 },
               }}
@@ -520,6 +585,8 @@ export default function Chatbot() {
                 bgcolor: data.question.trim() ? '#aa3bff' : 'rgba(255, 255, 255, 0.05)',
                 color: data.question.trim() ? '#ffffff' : '#4b5563',
                 ml: 1,
+                mb: 0.25,
+                flexShrink: 0,
                 width: 36,
                 height: 36,
                 '&:hover': {
@@ -531,7 +598,16 @@ export default function Chatbot() {
             </IconButton>
           </Box>
 
-          <Typography variant="caption" sx={{ color: '#4b5563', fontSize: '0.7rem', display: 'block', textAlign: 'center', mt: 1 }}>
+          <Typography
+            variant="caption"
+            sx={{
+              color: '#4b5563',
+              fontSize: '0.7rem',
+              display: { xs: 'none', sm: 'block' },
+              textAlign: 'center',
+              mt: 1,
+            }}
+          >
             AI Assistant for searching and summarizing call transcripts
           </Typography>
         </Box>

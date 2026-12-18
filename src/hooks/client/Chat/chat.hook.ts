@@ -178,6 +178,7 @@ export function useChatFrame() {
 
   // FETCH DANH SÁCH MESSAGE BAN ĐẦU
   useEffect(() => {
+    let isCancelled = false;
     shouldScrollInitialRef.current = true;
     isNearBottomRef.current = true;
     prevLastMessageIdRef.current = null;
@@ -190,25 +191,27 @@ export function useChatFrame() {
         const conversationRes =
           await ConversationsAPI.getConversationById(conversationId);
 
+        if (isCancelled) return;
+
         const pinMessages =
           conversationRes.data.data.conversation.pinMessages || [];
-        await dispatch(
+        dispatch(
           setAllPinnedMessagesByConversation({
             conversationId,
             pinMessages,
           }),
         );
 
-        await dispatch(setUserData(conversationRes.data.data.user));
+        dispatch(setUserData(conversationRes.data.data.user));
 
-        await dispatch(
+        dispatch(
           updateContactRelation({
             userId: conversationRes.data.data.user?.userId,
             relation: conversationRes.data.data.user?.relationStatus,
           }),
         );
 
-        await dispatch(
+        dispatch(
           setBlockStatus({
             userId: conversationRes.data.data.conversation.block?.userId,
             isBlockedByMe: conversationRes.data.data.conversation.block?.isBlockedByMe,
@@ -240,13 +243,21 @@ export function useChatFrame() {
 
         await emitConversationRead(conversationId);
       } catch (error) {
-        console.error("Fetch messages error:", error);
+        if (!isCancelled) {
+          console.error("Fetch messages error:", error);
+        }
       } finally {
-        setIsMessagesLoading(false);
+        if (!isCancelled) {
+          setIsMessagesLoading(false);
+        }
       }
     };
 
     fetchMessages();
+
+    return () => {
+      isCancelled = true;
+    };
   }, [conversationId, dispatch]);
 
   useEffect(() => {
@@ -258,22 +269,26 @@ export function useChatFrame() {
     if (shouldScrollInitialRef.current) {
       shouldScrollInitialRef.current = false;
       prevLastMessageIdRef.current = lastMsgId;
-      requestAnimationFrame(() => {
+      const rafId = requestAnimationFrame(() => {
         scrollToBottom("auto");
       });
       const timer = setTimeout(() => {
         scrollToBottom("auto");
       }, 120);
-      return () => clearTimeout(timer);
+      return () => {
+        cancelAnimationFrame(rafId);
+        clearTimeout(timer);
+      };
     }
 
     if (lastMsgId && lastMsgId !== prevLastMessageIdRef.current) {
       prevLastMessageIdRef.current = lastMsgId;
       const isMyNewMessage = String(lastMsg?.senderId) === String(currentUserId);
       if (isNearBottomRef.current || isMyNewMessage) {
-        requestAnimationFrame(() => {
+        const rafId = requestAnimationFrame(() => {
           scrollToBottom("smooth");
         });
+        return () => cancelAnimationFrame(rafId);
       }
     }
   }, [isMessagesLoading, messages, currentUserId, scrollToBottom]);
@@ -293,7 +308,7 @@ export function useChatFrame() {
   // Xử lý normalize messages
   const normalizedMessages = useMemo(() => {
     return messages.map((msg) => {
-      const isLeft = msg.senderId === userData?.userId;
+      const isLeft = String(msg.senderId) !== String(currentUserId);
 
       return {
         msg,
@@ -304,7 +319,7 @@ export function useChatFrame() {
         avatar: isLeft ? userData?.avatar || "" : currentUserAvatar,
       };
     });
-  }, [messages, userData, currentUserAvatar, currentUserDisplayName]);
+  }, [messages, userData, currentUserAvatar, currentUserDisplayName, currentUserId]);
 
   // PIN
   const onUnPin = async (messageId: string, attachmentId: string | null) => {

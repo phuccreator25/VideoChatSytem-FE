@@ -66,9 +66,11 @@ export function MessageReport({
       }
     };
 
-    await onSubmit?.(payload);
-
-    setIsSubmitting(false);
+    try {
+      await onSubmit?.(payload);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (

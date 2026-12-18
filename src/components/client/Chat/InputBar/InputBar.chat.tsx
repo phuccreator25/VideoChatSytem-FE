@@ -527,7 +527,6 @@ export function InputBar({
           aria-label="Send message"
           onClick={() => {
             if (!hasText && files.length < 1 && !hasGif && !voiceData.recordedFile) return;
-            console.log('1');
             onSend();
           }}
           disabled={!hasText && files.length < 1 && !hasGif && !voiceData.recordedFile}

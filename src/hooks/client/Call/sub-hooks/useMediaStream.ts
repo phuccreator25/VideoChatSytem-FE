@@ -174,7 +174,7 @@ export const useMediaStream = () => {
     if (localVideoRef.current && localVideoRef.current.srcObject !== localStream) {
       localVideoRef.current.srcObject = localStream;
       if (localStream) {
-        localVideoRef.current.play().catch(() => {});
+        localVideoRef.current.play().catch(() => { });
       }
     }
   }, [localStream]);

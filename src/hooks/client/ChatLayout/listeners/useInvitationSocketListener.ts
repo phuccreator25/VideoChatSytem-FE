@@ -13,7 +13,6 @@ import {
   onGetCountSentInvitation,
   onGetListFriendRequests,
   onGetListSentInvitation,
-  setIsPopoverInvitationOpen,
 } from "../../../../redux/client/invitation.redux";
 import { onGetDataContact } from "../../../../redux/client/contact.redux";
 import {
@@ -197,8 +196,6 @@ export default function useInvitationSocketListener({
       unbindInvitationAccept(handleInvitationAcceptEvent);
       unbindInvitationDecline(handleInvitationDeclineEvent);
       unbindInvitationSent(handleInvitationSentEvent);
-
-      dispatch(setIsPopoverInvitationOpen(false));
     };
   }, [
     dispatch,
@@ -207,7 +204,6 @@ export default function useInvitationSocketListener({
     applyRelationState,
     currentUser,
     activeRail,
-    isPopoverInvitation,
     location.pathname,
   ]);
 

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import {
   ChatItemTypes,
   type MessageAttachment,
@@ -51,6 +51,9 @@ export const useSendMessage = ({
 
   const [isUploadingFiles, setIsUploadingFiles] = useState(false);
 
+  const latestLinkPreviewUrlRef = useRef<string>("");
+  const blobUrlsRef = useRef<string[]>([]);
+
 
   useEffect(() => {
     if (!conversationId || !inputText.trim()) {
@@ -79,23 +82,34 @@ export const useSendMessage = ({
     }
   }, [inputText, conversationId]);
 
+  useEffect(() => {
+    return () => {
+      blobUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+      blobUrlsRef.current = [];
+    };
+  }, [conversationId]);
+
   const handleGetLinkPreview = async (url: string) => {
-    const isCurrentRequest = true;
+    latestLinkPreviewUrlRef.current = url;
 
     try {
       setIsLoadingLinkPreview(true);
 
       const response = await ChatAPI.onGetLinkPreview(url);
 
-      if (response && isCurrentRequest) {
+      if (response && latestLinkPreviewUrlRef.current === url) {
         setLinkPreview(response.data.data);
         setPreviousUrl(url);
       }
     } catch (error) {
-      console.error("Get link preview failed:", error);
-      setLinkPreview(null);
+      if (latestLinkPreviewUrlRef.current === url) {
+        console.error("Get link preview failed:", error);
+        setLinkPreview(null);
+      }
     } finally {
-      setIsLoadingLinkPreview(false);
+      if (latestLinkPreviewUrlRef.current === url) {
+        setIsLoadingLinkPreview(false);
+      }
     }
   };
 
@@ -124,8 +138,6 @@ export const useSendMessage = ({
           previewFiles,
           tempMessageId
         );
-
-        setIsUploadingFiles(false);
       }
     } catch (error: any) {
       console.error("Execute send message error:", error);
@@ -143,6 +155,10 @@ export const useSendMessage = ({
             : msg
         )
       );
+    } finally {
+      if (payload.type === ChatItemTypes.FILE) {
+        setIsUploadingFiles(false);
+      }
     }
   };
 
@@ -195,12 +211,14 @@ export const useSendMessage = ({
               ? "video"
               : "raw",
 
-        previewUrl:
-          isImage || isVideo
-            ? URL.createObjectURL(file)
-            : isAudio
-              ? voiceUi.previewUrl
-              : null,
+        previewUrl: (() => {
+          if (isImage || isVideo) {
+            const url = URL.createObjectURL(file);
+            blobUrlsRef.current.push(url);
+            return url;
+          }
+          return isAudio ? voiceUi.previewUrl : null;
+        })(),
 
         recordDuration: isAudio ? voiceUi.recordingDuration : null,
       };

@@ -33,172 +33,142 @@ type CancelInvitationOptions = {
   TimeClear?: number | null;
 };
 
+type executeInvitationActionType<TStatus extends "accepted" | "none"> = {
+  invitationId: string;
+  targetUserId?: string;
+  options?: {
+    showSuccessToast?: boolean;
+    onUpdateOptionStatus?: (invitationId: string, nextStatus: TStatus) => void;
+    TimeClear?: number | null;
+  };
+  request: () => Promise<unknown>;
+  actionStatus: "accepted" | "declined" | "cancelled";
+  relation: "none" | "add";
+  optionStatus: TStatus;
+  successMessage: string;
+  errorFallbackMessage?: string;
+};
+
 export default function useInvitationAction() {
   const dispatch = useDispatch<AppDispatch>();
   const { applyRelationState } = useApplyRelationState();
 
-  const onHandleAcceptInvitation = async (
+  const executeInvitationAction = async <TStatus extends "accepted" | "none">({
+    invitationId,
+    targetUserId,
+    options = {},
+    request,
+    actionStatus,
+    relation,
+    optionStatus,
+    successMessage,
+    errorFallbackMessage,
+  }: executeInvitationActionType<TStatus>) => {
+    const {
+      TimeClear = null,
+      showSuccessToast = true,
+      onUpdateOptionStatus,
+    } = options;
+
+    if (!invitationId) return false;
+
+    try {
+      const res = await request();
+      if (!res) return false;
+
+      dispatch(
+        setInvitationActionStatus({
+          id: invitationId,
+          status: actionStatus,
+        }),
+      );
+
+      if (targetUserId) {
+        await applyRelationState({
+          userId: targetUserId,
+          relation,
+          invitationId: null,
+        });
+      }
+
+      onUpdateOptionStatus?.(invitationId, optionStatus);
+
+      if (TimeClear) {
+        window.setTimeout(() => {
+          dispatch(clearInvitationActionStatus(invitationId));
+        }, TimeClear);
+      }
+
+      if (showSuccessToast) {
+        enqueueSnackbar(successMessage, {
+          variant: "success",
+        });
+      }
+
+      return true;
+    } catch (error: unknown) {
+      const errMessage = (error as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      if (errorFallbackMessage) {
+        enqueueSnackbar(
+          errMessage || errorFallbackMessage,
+          { variant: "error" },
+        );
+      } else {
+        console.log("Error invitation action: ", error);
+      }
+      return false;
+    }
+  };
+
+  const onHandleAcceptInvitation = (
     invitationId: string,
     targetUserId?: string,
     options: AcceptInvitationOptions = {},
-  ) => {
-    const {
-      TimeClear = null,
-      showSuccessToast = true,
-      onUpdateOptionStatus,
-    } = options;
+  ) =>
+    executeInvitationAction({
+      invitationId,
+      targetUserId,
+      options,
+      request: () => dispatch(onAcceptInvitation(invitationId)).unwrap(),
+      actionStatus: "accepted",
+      relation: "none",
+      optionStatus: "accepted",
+      successMessage: "Invitation accepted successfully",
+    });
 
-    if (!invitationId) return false;
-
-    try {
-      const res = await dispatch(onAcceptInvitation(invitationId)).unwrap();
-      if (!res) return false;
-
-      await dispatch(
-        setInvitationActionStatus({
-          id: invitationId,
-          status: "accepted",
-        }),
-      );
-
-      if (targetUserId) {
-        await applyRelationState({
-          userId: targetUserId,
-          relation: "none",
-          invitationId: null,
-        });
-      }
-
-      onUpdateOptionStatus?.(invitationId, "accepted");
-
-      if (TimeClear) {
-        window.setTimeout(() => {
-          dispatch(clearInvitationActionStatus(invitationId));
-        }, TimeClear);
-      }
-
-      if (showSuccessToast) {
-        enqueueSnackbar("Invitation accepted successfully", {
-          variant: "success",
-        });
-      }
-
-      return true;
-    } catch (error: any) {
-      console.log('Error accept invitation: ', error);
-      return false;
-    }
-  };
-
-  const onHandleDeclineInvitation = async (
+  const onHandleDeclineInvitation = (
     invitationId: string,
     targetUserId?: string,
     options: DeclineInvitationOptions = {},
-  ) => {
-    const {
-      TimeClear = null,
-      showSuccessToast = true,
-      onUpdateOptionStatus,
-    } = options;
+  ) =>
+    executeInvitationAction({
+      invitationId,
+      targetUserId,
+      options,
+      request: () => dispatch(onDeclineInvitation(invitationId)).unwrap(),
+      actionStatus: "declined",
+      relation: "add",
+      optionStatus: "none",
+      successMessage: "Invitation declined successfully",
+      errorFallbackMessage: "Failed to decline invitation",
+    });
 
-    if (!invitationId) return false;
-
-    try {
-      const res = await dispatch(onDeclineInvitation(invitationId)).unwrap();
-      if (!res) return false;
-
-      await dispatch(
-        setInvitationActionStatus({
-          id: invitationId,
-          status: "declined",
-        }),
-      );
-
-      if (targetUserId) {
-        await applyRelationState({
-          userId: targetUserId,
-          relation: "add",
-          invitationId: null,
-        });
-      }
-
-      onUpdateOptionStatus?.(invitationId, "none");
-
-      if (TimeClear) {
-        window.setTimeout(() => {
-          dispatch(clearInvitationActionStatus(invitationId));
-        }, TimeClear);
-      }
-
-      if (showSuccessToast) {
-        enqueueSnackbar("Invitation declined successfully", {
-          variant: "success",
-        });
-      }
-
-      return true;
-    } catch (error: any) {
-      enqueueSnackbar(
-        error?.response?.data?.message || "Failed to decline invitation",
-        { variant: "error" },
-      );
-
-      return false;
-    }
-  };
-
-  const onHandleCancelInvitation = async (
+  const onHandleCancelInvitation = (
     invitationId: string,
     targetUserId?: string,
-    option: CancelInvitationOptions = {},
-  ) => {
-    const { TimeClear = null, showSuccessToast = true, onUpdateOptionStatus } = option;
-
-    if (!invitationId) return false;
-
-    try {
-      const res = await dispatch(onCancelSentInvitation(invitationId)).unwrap();
-      if (!res) return false;
-
-      await dispatch(
-        setInvitationActionStatus({
-          id: invitationId,
-          status: "cancelled",
-        }),
-      );
-
-      if (targetUserId) {
-        await applyRelationState({
-          userId: targetUserId,
-          relation: "add",
-          invitationId: null,
-        });
-      }
-
-      onUpdateOptionStatus?.(invitationId, "none");
-
-      if (TimeClear) {
-        window.setTimeout(() => {
-          dispatch(clearInvitationActionStatus(invitationId));
-        }, TimeClear);
-      }
-
-      if (showSuccessToast) {
-        enqueueSnackbar("Invitation canceled successfully", {
-          variant: "success",
-        });
-      }
-
-      return true;
-    } catch (error: any) {
-      enqueueSnackbar(
-        error?.response?.data?.message || "Failed to cancel invitation",
-        { variant: "error" },
-      );
-
-      return false;
-    }
-  };
+    options: CancelInvitationOptions = {},
+  ) =>
+    executeInvitationAction({
+      invitationId,
+      targetUserId,
+      options,
+      request: () => dispatch(onCancelSentInvitation(invitationId)).unwrap(),
+      actionStatus: "cancelled",
+      relation: "add",
+      optionStatus: "none",
+      successMessage: "Invitation canceled successfully",
+      errorFallbackMessage: "Failed to cancel invitation",
+    });
 
   const onHandleAddInvitation = async (targetUserId: string, invitationMessage: string | undefined) => {
 

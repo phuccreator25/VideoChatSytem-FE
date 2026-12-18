@@ -101,16 +101,15 @@ export const useScreenShare = () => {
       }
     }
 
+    const currentStream = screenStreamRef.current;
     screenStreamRef.current = null;
-    setScreenStream((prevStream) => {
-      if (prevStream) {
-        prevStream.getTracks().forEach((track) => {
-          track.onended = null;
-          track.stop();
-        });
-      }
-      return null;
-    });
+    if (currentStream) {
+      currentStream.getTracks().forEach((track) => {
+        track.onended = null;
+        track.stop();
+      });
+    }
+    setScreenStream(null);
 
     setIsScreenSharing(false);
     enqueueSnackbar("Screen sharing stopped", { variant: "info" });
@@ -175,13 +174,7 @@ export const useScreenShare = () => {
       });
       screenStreamRef.current = null;
     }
-    if (screenStream) {
-      screenStream.getTracks().forEach((track) => {
-        track.onended = null;
-        track.stop();
-      });
-      setScreenStream(null);
-    }
+    setScreenStream(null);
     setIsScreenSharing(false);
     setIsRemoteScreenSharing(false);
   };

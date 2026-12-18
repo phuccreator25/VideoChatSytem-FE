@@ -12,6 +12,10 @@ export function useVoiceChat({ onError }: UseVoiceChatOptions = {}) {
   const [recordedFile, setRecordedFile] = useState<File | null>(null); // Nơi lưu xong khi ghi xong
 
   const [previewUrl, setPreviewUrl] = useState<string | null>(null); // Dùng truyền vào thẻ audio để nghe 
+  const previewUrlRef = useRef<string | null>(null);
+  useEffect(() => {
+    previewUrlRef.current = previewUrl;
+  }, [previewUrl]);
 
   const recorderRef = useRef<MediaRecorder | null>(null); // start/stop voice
   const streamRef = useRef<MediaStream | null>(null); // Luồng âm thanh trực tiếp, đây là mắt mic hẳn
@@ -228,11 +232,11 @@ export function useVoiceChat({ onError }: UseVoiceChatOptions = {}) {
       clearTimer();
       stopMicrophone();
 
-      if (previewUrl) {
-        URL.revokeObjectURL(previewUrl);
+      if (previewUrlRef.current) {
+        URL.revokeObjectURL(previewUrlRef.current);
       }
     };
-  }, [clearTimer, previewUrl, stopMicrophone]);
+  }, [clearTimer, stopMicrophone]);
 
   return {
     voiceHandler: {

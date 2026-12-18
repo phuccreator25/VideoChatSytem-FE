@@ -27,24 +27,34 @@ type typeAnswerCall = {
   currentUserId?: string;
 }
 
+//Chuẩn hóa iceServer của Cloudfare
+const normalizeIceServers = (
+  rawIceServers: RTCIceServer | RTCIceServer[] | undefined | null,
+): RTCIceServer[] => {
+  if (Array.isArray(rawIceServers)) {
+    return rawIceServers;
+  }
+  return rawIceServers ? [rawIceServers] : [];
+};
+
 export const useWebRTC = (options?: { onConnectionFailed?: () => void }) => {
   const [remoteStream, setRemoteStream] = useState<MediaStream | null>(null);
   const [isRinging, setIsRinging] = useState(false);
   const [isRemoteVideoMuted, setIsRemoteVideoMuted] = useState(false);
   const [isRemoteAudioMuted, setIsRemoteAudioMuted] = useState(false);
   const [isRemoteDescSet, setIsRemoteDescSet] = useState(false);
+  const [isPeerConnected, setIsPeerConnected] = useState(false);
   const [isReconnecting, setIsReconnecting] = useState(false);
   const [connectionStatusText, setConnectionStatusText] = useState<
     string | null
   >(null);
 
-  const remoteVideoRef = useRef<HTMLVideoElement | null>(null);
   const remoteStreamRef = useRef<MediaStream | null>(null);
   const peerConnectionRef = useRef<RTCPeerConnection | null>(null);
   const iceCandidateQueueRef = useRef<RTCIceCandidateInit[]>([]);
   const optionsRef = useRef(options); // Đảm bảo luôn lấy dữ liệu mới nhất tránh khi re-render rồi vẫn bị data cũ
 
-  const handleIncomingTrack = (event: RTCTrackEvent) => {
+  const handleIncomingTrack = (event: RTCTrackEvent) => { // Nhận track từ đối phương
     console.log("ontrack nhận track:", event.track.kind);
 
     if (!remoteStreamRef.current) {
@@ -60,13 +70,6 @@ export const useWebRTC = (options?: { onConnectionFailed?: () => void }) => {
 
     const updatedStream = new MediaStream(remoteStreamRef.current.getTracks());
     setRemoteStream(updatedStream);
-
-    if (remoteVideoRef.current) {
-      remoteVideoRef.current.srcObject = updatedStream;
-      remoteVideoRef.current
-        .play()
-        .catch((err) => console.warn("Chờ luồng dữ liệu ổn định:", err));
-    }
   };
 
   useEffect(() => {
@@ -84,6 +87,61 @@ export const useWebRTC = (options?: { onConnectionFailed?: () => void }) => {
     } else {
       iceCandidateQueueRef.current.push(candidate);
     }
+  };
+
+  const bindConnectionStateChange = (pc: RTCPeerConnection) => {
+    pc.onconnectionstatechange = () => {
+      const connState = pc.connectionState;
+      console.log(`[WebRTC Peer State]: ${connState}`);
+
+      switch (connState) {
+        case "connected":
+          setIsPeerConnected(true);
+          setIsReconnecting(false);
+          setConnectionStatusText(null);
+          break;
+
+        case "failed":
+          setIsPeerConnected(false);
+          setIsReconnecting(false);
+          enqueueSnackbar("The call was interrupted due to an attempt to transmit data over the network.", { variant: "error" });
+
+          optionsRef.current?.onConnectionFailed?.();
+          break;
+
+        case "closed":
+          closeWebRTC();
+          break;
+      }
+    };
+  };
+
+  const createConfiguredPeerConnection = async ( // Lấy credential
+    currentUserId: string,
+    conversationId: string,
+  ) => {
+    const res = await callApi.onGetTurnCredentials();
+
+    if (peerConnectionRef.current) {
+      peerConnectionRef.current.close();
+      peerConnectionRef.current = null;
+    }
+
+    const pc = new RTCPeerConnection({
+      iceServers: normalizeIceServers(res.data?.data?.iceServers),
+    });
+    peerConnectionRef.current = pc;
+
+    pc.ontrack = handleIncomingTrack;
+    pc.onicecandidate = (event) => {
+      if (event.candidate) {
+        emitIceCandidate(currentUserId, conversationId, event.candidate);
+      }
+    };
+
+    bindConnectionStateChange(pc);
+
+    return pc;
   };
 
   const flushQueuedCandidates = async () => {
@@ -138,32 +196,24 @@ export const useWebRTC = (options?: { onConnectionFailed?: () => void }) => {
     }
 
     try {
-      const res = await callApi.onGetTurnCredentials();
-
-      const configuration = { iceServers: res.data.data.iceServers };
-
-      const pc = new RTCPeerConnection(configuration);
-      peerConnectionRef.current = pc;
+      const pc = await createConfiguredPeerConnection(currentUserId, conversationId);
 
       if (activeStream && activeStream.getTracks().length > 0) {
         activeStream.getTracks().forEach((track) => {
           pc.addTrack(track, activeStream);
         });
-      } else {
-        pc.addTransceiver("audio", { direction: "recvonly" });
-        if ((callType || "video") === "video") {
-          pc.addTransceiver("video", { direction: "recvonly" });
-        }
       }
 
-      pc.ontrack = handleIncomingTrack;
-
-      pc.onicecandidate = (event) => {
-        if (event.candidate) {
-          console.log("candidate: ", event.candidate);
-          emitIceCandidate(currentUserId, conversationId, event.candidate);
-        }
-      };
+      // Ensure offerer still advertises recvonly for any missing media kind (e.g. mic without camera).
+      if (!activeStream || activeStream.getAudioTracks().length === 0) {
+        pc.addTransceiver("audio", { direction: "recvonly" });
+      }
+      if (
+        (callType || "video") === "video" &&
+        (!activeStream || activeStream.getVideoTracks().length === 0)
+      ) {
+        pc.addTransceiver("video", { direction: "recvonly" });
+      }
 
       pc.oniceconnectionstatechange = async () => {
         const state = pc.iceConnectionState;
@@ -200,29 +250,6 @@ export const useWebRTC = (options?: { onConnectionFailed?: () => void }) => {
         }
       };
 
-      pc.onconnectionstatechange = () => {
-        const connState = pc.connectionState;
-        console.log(`[WebRTC Peer State]: ${connState}`);
-
-        switch (connState) {
-          case "connected":
-            setIsReconnecting(false);
-            setConnectionStatusText(null);
-            break;
-
-          case "failed":
-            setIsReconnecting(false);
-            enqueueSnackbar("The call was interrupted due to an attempt to transmit data over the network.", { variant: "error" });
-
-            optionsRef.current?.onConnectionFailed?.();
-            break;
-
-          case "closed":
-            closeWebRTC();
-            break;
-        }
-      };
-
 
       const offer = await pc.createOffer();
       await pc.setLocalDescription(offer);
@@ -253,37 +280,17 @@ export const useWebRTC = (options?: { onConnectionFailed?: () => void }) => {
     }
 
     try {
-      const res = await callApi.onGetTurnCredentials();
-
-      const pc = new RTCPeerConnection({
-        iceServers: res.data.data.iceServers,
-      });
-      peerConnectionRef.current = pc;
-
-      if (stream && stream.getTracks().length > 0) {
-        stream.getTracks().forEach((track) => pc.addTrack(track, stream));
-      } else {
-        pc.addTransceiver("audio", { direction: "recvonly" });
-        if (incomingCall.type === "video") {
-          pc.addTransceiver("video", { direction: "recvonly" });
-        }
-      }
-
-      pc.ontrack = handleIncomingTrack;
-
       const activeConversationId =
         incomingCall.conversationId || conversationId || "";
 
-      pc.onicecandidate = (event) => {
-        if (event.candidate) {
-          console.log("candidate: ", event.candidate);
-          emitIceCandidate(
-            currentUserId || "",
-            activeConversationId,
-            event.candidate,
-          );
-        }
-      };
+      const pc = await createConfiguredPeerConnection(
+        currentUserId || "",
+        activeConversationId,
+      );
+
+      if (stream && stream.getTracks().length > 0) {
+        stream.getTracks().forEach((track) => pc.addTrack(track, stream));
+      }
 
       pc.oniceconnectionstatechange = async () => {
         const state = pc.iceConnectionState;
@@ -295,25 +302,9 @@ export const useWebRTC = (options?: { onConnectionFailed?: () => void }) => {
           );
         } else if (state === "failed") {
           setConnectionStatusText(
-            "Connection interrupted. Attempting to restore...",
+            "Connection interrupted. Waiting for reconnection...",
           );
-          setIsReconnecting(true)
-
-          try {
-            if (pc.signalingState === "stable") {
-              const offer = await pc.createOffer({ iceRestart: true });
-              await pc.setLocalDescription(offer);
-
-              emitCallReconnect({
-                conversationId: activeConversationId,
-                calleeId: incomingCall.callerId || "",
-                callerId: currentUserId || "",
-                offer,
-              });
-            }
-          } catch (err) {
-            console.error("Lỗi khi Callee thực hiện ICE Restart:", err);
-          }
+          setIsReconnecting(true);
         } else if (state === "connected" || state === "completed") {
           setIsReconnecting(false);
           setConnectionStatusText(null);
@@ -321,34 +312,11 @@ export const useWebRTC = (options?: { onConnectionFailed?: () => void }) => {
         }
       };
 
-      pc.onconnectionstatechange = () => {
-        const connState = pc.connectionState;
-        console.log(`[WebRTC Peer State]: ${connState}`);
-
-        switch (connState) {
-          case "connected":
-            setIsReconnecting(false);
-            setConnectionStatusText(null);
-            break;
-
-          case "failed":
-            setIsReconnecting(false);
-            enqueueSnackbar("The call was interrupted due to an attempt to transmit data over the network.", { variant: "error" });
-
-            optionsRef.current?.onConnectionFailed?.();
-            break;
-
-          case "closed":
-            closeWebRTC();
-            break;
-        }
-      };
-
       const remoteDesc = new RTCSessionDescription(incomingCall?.offer);
 
       await pc.setRemoteDescription(remoteDesc);
 
-      const buffered = consumePendingIceCandidates(activeConversationId);
+      const buffered = consumePendingIceCandidates(activeConversationId); //lấy toàn bộ candidate nhận được
       if (buffered.length > 0) {
         iceCandidateQueueRef.current.push(...buffered);
       }
@@ -380,9 +348,9 @@ export const useWebRTC = (options?: { onConnectionFailed?: () => void }) => {
     setIsRemoteVideoMuted(false);
     setIsRemoteAudioMuted(false);
     setIsRemoteDescSet(false);
+    setIsPeerConnected(false);
     setIsReconnecting(false);
     setConnectionStatusText(null);
-    remoteVideoRef.current = null;
   };
 
   const handleReceiveReconnect = async (payload: { // callee phản hồi 
@@ -449,11 +417,11 @@ export const useWebRTC = (options?: { onConnectionFailed?: () => void }) => {
     setIsRemoteAudioMuted,
     isRemoteDescSet,
     setIsRemoteDescSet,
+    isPeerConnected,
     isReconnecting,
     setIsReconnecting,
     connectionStatusText,
     setConnectionStatusText,
-    remoteVideoRef,
     peerConnectionRef,
     makeCall,
     answerCall,

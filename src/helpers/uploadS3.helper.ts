@@ -34,6 +34,12 @@ type PreviewFiles = {
     recordDuration: number | null;
 }
 
+type PresignAvatarResponse = {
+    data: {
+        data?: Array<{ presignedUrl?: string }>;
+    };
+};
+
 export const uploadControllers = new Map<string, AbortController>();
 
 export const handleCancelSingleFile = async (item: {
@@ -178,10 +184,13 @@ export const uploadMessageAttachments = async (
     await uploadAPI.onUpdateStatus({ messageId, tempMessageId, successAttachmentIds, failedAttachmentIds });
 };
 
-export const updateAvatarS3 = async (avatarFile: File) => {
+const uploadAvatarWithPresign = async (
+    avatarFile: File,
+    presignFn: (payload: { files: Array<{ fileName: string; mimeType: string; fileSize: number }>; type: string }) => Promise<PresignAvatarResponse>,
+) => {
     const compressed = await compressImageHelper(avatarFile);
 
-    const presignURL = await uploadAPI.onPresignURL({
+    const presignURL = await presignFn({
         files: [{ fileName: compressed.name, mimeType: compressed.type, fileSize: compressed.size }],
         type: "avatar",
     });
@@ -201,28 +210,11 @@ export const updateAvatarS3 = async (avatarFile: File) => {
     return { success: true, fileName: compressed.name };
 };
 
-export const updateAdminAvatarS3 = async (avatarFile: File) => {
-    const compressed = await compressImageHelper(avatarFile);
+export const updateAvatarS3 = (avatarFile: File) =>
+    uploadAvatarWithPresign(avatarFile, (payload) => uploadAPI.onPresignURL(payload));
 
-    const presignURL = await authAdminAPI.onUploadPresign({
-        files: [{ fileName: compressed.name, mimeType: compressed.type, fileSize: compressed.size }],
-        type: "avatar",
-    });
-
-    if (!presignURL.data.data?.[0]?.presignedUrl) {
-        enqueueSnackbar("An error occurred while uploading file. Please try again", { variant: "error" });
-        return { success: false };
-    }
-
-    const uploadRes = await putBinaryToS3(presignURL.data.data[0].presignedUrl, compressed, compressed.type);
-
-    if (uploadRes.status !== 200) {
-        enqueueSnackbar("An error occurred while uploading file. Please try again", { variant: "error" });
-        return { success: false };
-    }
-
-    return { success: true, fileName: compressed.name };
-};
+export const updateAdminAvatarS3 = (avatarFile: File) =>
+    uploadAvatarWithPresign(avatarFile, (payload) => authAdminAPI.onUploadPresign(payload));
 
 export const uploadReportAttachments = async (files: File[]) => {
     const compressedFiles = await Promise.all(files.map((file) => compressImageHelper(file)));

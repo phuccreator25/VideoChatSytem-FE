@@ -108,6 +108,11 @@ export const useChatMessageSocket = ({
     return () => {
       if (typingTimeoutRef.current) {
         clearTimeout(typingTimeoutRef.current);
+        typingTimeoutRef.current = null;
+      }
+      if (isTypingRef.current && conversationId) {
+        emitTypingMesssage(conversationId, false);
+        isTypingRef.current = false;
       }
     };
   }, [inputText, conversationId]);
@@ -209,42 +214,16 @@ export const useChatMessageSocket = ({
     };
 
     const handlePinnedMessage = (payload: pinMessages) => {
-      if (!conversationId) return;
+      if (!conversationId || payload?.conversationId !== conversationId) return;
       dispatch(setPinnedMessage(payload));
     };
 
     const handleDeletePinMessage = (payload: deletePinMessageSocket) => {
-      if (!conversationId) return;
+      if (!conversationId || payload?.conversationId !== conversationId) return;
       dispatch(deletePinnedMessage(payload));
     };
 
-    const handleReactEmotion = (payload: reactEmotionMessageSocket) => {
-      if (!conversationId) return;
-      console.log(payload);
-
-      setMessages((prev) => {
-        const currentMessages = prev || [];
-
-        const existingIndex = currentMessages.findIndex(
-          (msg) => msg.id === payload.messageId,
-        );
-
-        if (existingIndex >= 0) {
-          const nextMessages = [...currentMessages];
-          const currentMessage = nextMessages[existingIndex];
-
-          nextMessages[existingIndex] = {
-            ...currentMessage,
-            reactions: payload.reactions,
-          };
-
-          return nextMessages;
-        }
-        return currentMessages;
-      });
-    };
-
-    const handleUnReactEmotion = (payload: reactEmotionMessageSocket) => {
+    const handleReactionUpdate = (payload: reactEmotionMessageSocket) => {
       if (!conversationId) return;
 
       setMessages((prev) => {
@@ -256,9 +235,8 @@ export const useChatMessageSocket = ({
 
         if (existingIndex >= 0) {
           const nextMessages = [...currentMessages];
-
           nextMessages[existingIndex] = {
-            ...currentMessages[existingIndex],
+            ...nextMessages[existingIndex],
             reactions: payload.reactions,
           };
 
@@ -269,7 +247,7 @@ export const useChatMessageSocket = ({
     };
 
     const handleDeleteMessage = (payload: MessageType) => {
-      if (!conversationId) return;
+      if (!conversationId || (payload?.conversationId && payload.conversationId !== conversationId)) return;
 
       setMessages((prev) =>
         (prev || []).filter((msg) => msg.id !== payload.id),
@@ -277,7 +255,7 @@ export const useChatMessageSocket = ({
     };
 
     const handleRevokeMessage = (payload: MessageType) => {
-      if (!conversationId) return;
+      if (!conversationId || (payload?.conversationId && payload.conversationId !== conversationId)) return;
 
       setMessages((prev) =>
         (prev || []).map((msg) =>
@@ -301,25 +279,29 @@ export const useChatMessageSocket = ({
     bindReceivedMessages(handleUpdateStatusMessage);
     bindPinMessage(handlePinnedMessage);
     bindDeletePinMessage(handleDeletePinMessage);
-    bindReactEmotionMessage(handleReactEmotion);
-    bindUnReactEmotionMessage(handleUnReactEmotion);
+    bindReactEmotionMessage(handleReactionUpdate);
+    bindUnReactEmotionMessage(handleReactionUpdate);
     bindDeleteMessage(handleDeleteMessage);
     bindRevokeMessage(handleRevokeMessage);
     bindUpdateLinkPreview(handleUpdateLinkPreview);
 
     return () => {
+      if (currentTimeOut.current) {
+        clearTimeout(currentTimeOut.current);
+        currentTimeOut.current = null;
+      }
       unbindMessageNew(handleNewMessage);
       unbindConversationReadSuccess(handleReadMessage);
       unbindReceivedMessages(handleUpdateStatusMessage);
       unbindPinMessage(handlePinnedMessage);
       unbindDeletePinMessage(handleDeletePinMessage);
-      unbindReactEmotionMessage(handleReactEmotion);
-      unbindUnReactEmotionMessage(handleUnReactEmotion);
+      unbindReactEmotionMessage(handleReactionUpdate);
+      unbindUnReactEmotionMessage(handleReactionUpdate);
       unbindDeleteMessage(handleDeleteMessage);
       unbindRevokeMessage(handleRevokeMessage);
       unbindUpdateLinkPreview(handleUpdateLinkPreview);
     };
-  }, [conversationId, userData?.userId]);
+  }, [conversationId, userData?.userId, currentUserId]);
 
   // Xử lý khi reconnect -> miss socket
   useEffect(() => {

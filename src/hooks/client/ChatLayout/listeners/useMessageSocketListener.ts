@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch, RootState } from "../../../../redux/store";
 import type { MessageType } from "../../../../types/chat/chat.model.type";
@@ -45,6 +45,11 @@ export default function useMessageSocketListener({
     (state: RootState) => state.conversation.conversations,
   );
 
+  const conversationsRef = useRef(conversations);
+  useEffect(() => {
+    conversationsRef.current = conversations;
+  }, [conversations]);
+
   useEffect(() => {
     if (!currentUser) return;
 
@@ -59,7 +64,8 @@ export default function useMessageSocketListener({
     };
 
     const handleNewMessage = (payload: MessageType) => {
-      const exitsConversation = conversations.some(
+      const currentConversations = conversationsRef.current;
+      const exitsConversation = currentConversations.some(
         (c) => c.id === payload.conversationId,
       );
 
@@ -84,7 +90,7 @@ export default function useMessageSocketListener({
           document.hasFocus() && document.visibilityState === "visible";
 
         if (!isActiveConversation || !isTabActive) {
-          const conversation = conversations.find(
+          const conversation = currentConversations.find(
             (c) => String(c.id) === String(payload.conversationId),
           );
           const senderName = conversation?.name || "User";
@@ -136,5 +142,5 @@ export default function useMessageSocketListener({
       unbindRevokeMessage(handleRevokeMessage);
       unbindConversationBackgroundUpdated(handleBackgroundUpdated);
     };
-  }, [dispatch, currentUserId, conversationId, currentUser, conversations]);
+  }, [dispatch, currentUserId, conversationId, currentUser]);
 }

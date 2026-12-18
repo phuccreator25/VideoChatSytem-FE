@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ChatBotData } from "../../../types/Chatbot.type";
 import callApi from "../../../api/client/Call.api";
 import { useSelector } from "react-redux";
@@ -36,9 +36,24 @@ export function useChatbot() {
     setIsOpen(false);
   };
 
+  const dragCleanupRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    const clampTopOnResize = () => {
+      setTopPos((prev) => Math.max(12, Math.min(window.innerHeight - 84, prev)));
+    };
+    window.addEventListener("resize", clampTopOnResize);
+    return () => {
+      window.removeEventListener("resize", clampTopOnResize);
+      dragCleanupRef.current?.();
+      dragCleanupRef.current = null;
+    };
+  }, []);
+
   // Xử lý kéo vị trí
   const handlePointerDown = (e: React.PointerEvent) => {
     e.preventDefault();
+    dragCleanupRef.current?.();
     setIsDragging(true);
     setHasMoved(false);
     dragStartY.current = e.clientY;
@@ -49,16 +64,22 @@ export function useChatbot() {
       if (Math.abs(deltaY) > 4) {
         setHasMoved(true);
       }
-      const newTop = Math.max(12, Math.min(window.innerHeight - 70, initialTopY.current + deltaY));
+      const newTop = Math.max(12, Math.min(window.innerHeight - 84, initialTopY.current + deltaY));
       setTopPos(newTop);
+    };
+
+    const cleanup = () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+      dragCleanupRef.current = null;
     };
 
     const handlePointerUp = () => {
       setIsDragging(false);
-      window.removeEventListener('pointermove', handlePointerMove);
-      window.removeEventListener('pointerup', handlePointerUp);
+      cleanup();
     };
 
+    dragCleanupRef.current = cleanup;
     window.addEventListener('pointermove', handlePointerMove);
     window.addEventListener('pointerup', handlePointerUp);
   };
@@ -99,10 +120,10 @@ export function useChatbot() {
     setIsLoading(true);
 
     try {
-      const replyResult: any = await callApi.onChatBot({
+      const replyResult = (await callApi.onChatBot({
         userId: currentUserId,
         question: questionText,
-      });
+      })) as { data?: { data?: string } };
 
       const responseText = replyResult?.data?.data || 'No relevant information found in the call records.';
 
@@ -117,14 +138,15 @@ export function useChatbot() {
             : msg
         )
       );
-    } catch (error: any) {
-      console.error('Chatbot Query Error:', error?.response?.data?.message || error?.message || error);
+    } catch (error: unknown) {
+      const errObj = error as { response?: { data?: { message?: string } }; message?: string };
+      console.error('Chatbot Query Error:', errObj?.response?.data?.message || errObj?.message || error);
       setMessages((prev) =>
         prev.map((msg) =>
           msg.id === loadingMsgId
             ? {
               ...msg,
-              text: error?.response?.data?.message || 'Sorry, a connection issue occurred. Please try again shortly!',
+              text: errObj?.response?.data?.message || 'Sorry, a connection issue occurred. Please try again shortly!',
               timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
             }
             : msg

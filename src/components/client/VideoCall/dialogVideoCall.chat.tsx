@@ -34,11 +34,15 @@ export const VideoCallModal = memo(({
 
                 try {
                     localStream = await handler.openUserMedia(type);
+                    console.log('localStream: ', localStream);
+                    
                 } catch (err) {
                     console.warn("Không lấy được media cá nhân (vẫn tiếp tục kết nối để nhận từ đối phương):", err);
                 }
 
                 try {
+                    console.log('startSession');
+                    
                     await handler.startCallSession(localStream, userData?.userId);
                 } catch (sessionErr) {
                     console.error("Lỗi nghiêm trọng khi thiết lập session cuộc gọi:", sessionErr);

@@ -1,5 +1,6 @@
 const pendingCandidatesByConversation = new Map<string, RTCIceCandidateInit[]>();
-
+//lưu trữ candidate của callee, khi nhận tín hiệu riging thì call modal chưa mở -> pẻerConect chua khởi tạo
+// nên dùng helper này lưu trữ tránh mất candidate
 export const pushPendingIceCandidate = (
   conversationId: string,
   candidate: RTCIceCandidateInit
